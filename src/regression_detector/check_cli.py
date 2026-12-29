@@ -13,7 +13,7 @@ from .llm import Model, make_model
 from .prompts import Prompt, PromptError, list_prompt_ids, load_prompt
 from .run_cli import make_judge, show_progress
 from .runner import run_all
-from .settings import Settings
+from .settings import Settings, load_settings
 from .store import Store
 
 
@@ -45,6 +45,15 @@ def prompts_at(version: str, folder: Path) -> dict[str, Prompt]:
         return {prompt_id: load_prompt(prompt_id, old) for prompt_id in list_prompt_ids(old)}
 
 
+def settings_at(version: str, path: Path) -> Settings:
+    """The settings as they were in another git version."""
+    content = _git(path.parent, "show", "--end-of-options", f"{version}:./{path.name}")
+    with TemporaryDirectory() as temporary:
+        old = Path(temporary) / path.name
+        old.write_bytes(content)
+        return load_settings(old)
+
+
 def changed(now: dict[str, Prompt], before: dict[str, Prompt]) -> list[Prompt]:
     """Prompts that are new, or whose text differs. Notes such as the date don't count."""
     return [
@@ -56,16 +65,23 @@ def changed(now: dict[str, Prompt], before: dict[str, Prompt]) -> list[Prompt]:
 
 def _check(args: argparse.Namespace, settings: Settings) -> int:
     now = {name: load_prompt(name, settings.prompts) for name in list_prompt_ids(settings.prompts)}
-    before = prompts_at(args.against, settings.prompts) if args.against is not None else now
-    if settings.baseline_prompt not in before:
-        raise PromptError(f"the baseline prompt '{settings.baseline_prompt}' was not found")
-    baseline_prompt = before[settings.baseline_prompt]
     if args.prompt:
+        before, old = now, settings
         to_check = [load_prompt(name, settings.prompts) for name in args.prompt]
     else:
+        # The baseline settings come from the old version too. Otherwise a change could move the
+        # baseline along with the model, and would only be compared with itself.
+        before = prompts_at(args.against, settings.prompts)
+        old = settings_at(args.against, args.settings)
         to_check = changed(now, before)
+        current = load_prompt(settings.baseline_prompt, settings.prompts)
+        if settings.model != old.baseline_model and current not in to_check:
+            to_check.append(current)
+    if old.baseline_prompt not in before:
+        raise PromptError(f"the baseline prompt '{old.baseline_prompt}' was not found")
+    baseline_prompt = before[old.baseline_prompt]
     if not to_check:
-        print("OK: no prompt changed.")
+        print("OK: no prompt or model changed.")
         return 0
 
     saved: dict[str, SavedAnswer] = load_answers(settings.answers) if args.replay else {}
@@ -77,7 +93,7 @@ def _check(args: argparse.Namespace, settings: Settings) -> int:
             return ReplayModel(model.name, saved)
         return RecordingModel(model, saved) if args.record else model
 
-    old_model = prepare(make_model(settings.baseline_model, settings.timeout_s))
+    old_model = prepare(make_model(old.baseline_model, settings.timeout_s))
     new_model = prepare(make_model(settings.model, settings.timeout_s))
     judge = prepare(make_judge(settings.judge, settings.timeout_s))
     assert old_model and new_model
@@ -105,7 +121,7 @@ def _check(args: argparse.Namespace, settings: Settings) -> int:
 def add_commands(commands: argparse._SubParsersAction, count) -> None:
     cmd = commands.add_parser(
         "check",
-        help="test changed prompts against the baseline and block serious damage",
+        help="test a changed prompt or model against the baseline and block serious damage",
         description="Exit code: 0 passed, 1 blocked, 2 could not check.",
     )
     which = cmd.add_mutually_exclusive_group(required=True)
@@ -113,8 +129,8 @@ def add_commands(commands: argparse._SubParsersAction, count) -> None:
     which.add_argument(
         "--against",
         metavar="VERSION",
-        help="check every prompt that differs from this git version, such as main; "
-        "the baseline prompt is read from there too",
+        help="check every prompt that differs from this git version, such as main, "
+        "and the model if that changed; the baseline is read from there too",
     )
     cmd.add_argument(
         "--repeat", type=count, default=1, help="run the baseline this often to measure chance"

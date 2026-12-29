@@ -1,3 +1,4 @@
+import json
 import shutil
 import subprocess
 
@@ -72,7 +73,26 @@ def test_editing_the_baseline_itself_is_compared_with_the_old_text(project, caps
 def test_nothing_to_check(project, capsys):
     edit(project, "The demo baseline.", "New note.")
     assert check(project, "--against", "main") == 0
-    assert "no prompt changed" in capsys.readouterr().out
+    assert "no prompt or model changed" in capsys.readouterr().out
+
+
+def change_settings(folder, **changes):
+    path = folder / "regress.yaml"
+    path.write_text(json.dumps(json.loads(path.read_text()) | changes))
+
+
+@pytest.mark.parametrize("hide", [{}, {"baseline_model": "fake"}])
+def test_a_worse_model_is_blocked_even_if_the_baseline_is_moved_with_it(project, capsys, hide):
+    change_settings(project, model="fake", **hide)
+    assert check(project, "--against", "main") == 1
+    assert "CRITICAL: prompt good" in capsys.readouterr().out
+
+
+def test_a_new_prompt_made_the_baseline_at_once_is_compared_with_the_old_one(project, capsys):
+    add_demo_prompt(project, "damaged")
+    change_settings(project, baseline_prompt="damaged")
+    assert check(project, "--against", "main") == 1
+    assert "prompt damaged (run 2) against good" in capsys.readouterr().out
 
 
 def test_one_bad_prompt_blocks_even_beside_a_good_one(project):

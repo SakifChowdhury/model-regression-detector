@@ -27,7 +27,7 @@ jobs:
           uv run regress --settings demo/regress.yaml check --prompt damaged || code=$?
           test "$code" -eq 1
 
-  # Blocks a pull request whose prompts are clearly worse. GitHub has no model, so this replays
+  # Blocks a pull request whose prompts or model are clearly worse. GitHub has no model, so this replays
   # the answers saved on the owner's PC. A prompt with no saved answers can't pass.
   prompts:
     if: github.event_name == 'pull_request'
@@ -41,7 +41,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install uv && uv sync --locked
-      - name: Check changed prompts
+      - name: Check a changed prompt or model
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: uv run regress check --against "$BASE" --replay

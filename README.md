@@ -71,7 +71,7 @@ Needs [Ollama](https://ollama.com) with `llama3.2:3b`, and golden cases in `data
 uv run regress golden add                       # write a test case and its right answer
 uv run regress golden status                    # see what is still missing
 uv run regress run --prompt v1 --repeat 5       # measure the baseline
-uv run regress check --against main --record    # test your prompt changes and save the answers
+uv run regress check --against main --record    # test a prompt or model change and save the answers
 ```
 
 GitHub's machines have no model, so the last command saves the model's answers to

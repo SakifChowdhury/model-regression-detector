@@ -62,4 +62,5 @@ Choices made and why, newest milestone last.
   be slow, and a different machine could give different answers. The cost: the workflow trusts the
   saved file. A new prompt without saved answers can't pass, so forgetting is safe.
 - **Changed prompts are compared with the old version from git,** so editing the baseline prompt
-  itself is caught too.
+  itself is caught too. The old settings are read as well, so a change of model is checked, and
+  moving the baseline in the same change does not hide it.
