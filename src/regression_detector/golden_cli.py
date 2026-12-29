@@ -6,20 +6,36 @@ from collections import Counter
 from enum import StrEnum
 from pathlib import Path
 
-from pydantic import ValidationError
-
 from .golden import (
+    MAX_CASES,
+    MIN_CASES,
     Case,
+    Dataset,
     Difficulty,
+    EmptyEmail,
     Trait,
     gaps,
     load_dataset,
+    missing_kinds,
     save_dataset,
     split_emails,
 )
 from .models import Category, Email
 from .prompts import list_prompt_ids, load_prompt
 from .settings import Settings
+
+# The same definitions the prompts give the model, so both sides follow the same rules.
+GUIDE = """\
+Which category?
+  billing    charges, invoices, refunds, plan prices
+  technical  something is broken, slow, or not working as expected
+  account    login, password, profile, access, closing an account
+  general    anything else, such as feedback or a question before buying
+  If two fit, pick the one the customer needs solved first.
+
+Use made-up or anonymous emails: later they are sent to an online model.
+For each email: paste it, type END on its own line, then answer 5 short questions.
+Each email is saved as soon as you finish it. Type q to stop, and continue any day."""
 
 
 class Stop(Exception):
@@ -36,8 +52,10 @@ def _ask(question: str) -> str:
     return reply
 
 
-def _ask_text(label: str, current: str | None) -> str:
+def _ask_text(label: str, current: str | None, suggestion: str | None = None) -> str:
     hint = f" [Enter keeps: {current}]" if current else ""
+    if suggestion and not current:
+        hint, current = f" [Enter for: {suggestion}]", suggestion
     while True:
         if reply := _ask(f"{label}{hint}: ") or current:
             return reply
@@ -82,12 +100,18 @@ def _ask_traits(current: list[Trait]) -> list[Trait]:
 
 def _ask_answer(case: Case) -> Case:
     """Ask for every answer field. The person's replies are what makes the case trusted."""
+    category = _ask_choice("Category", Category, case.category)
+    summary = _ask_text("One sentence saying what the customer wants", case.summary)
+    difficulty = _ask_choice("Difficulty", Difficulty, case.difficulty)
+    traits = _ask_traits(case.traits)
+    kinds = ", ".join(traits).replace("_", " ")
+    suggestion = f"{category} email with {kinds}" if kinds else f"ordinary {category} email"
     fields = {
-        "category": _ask_choice("Category", Category, case.category),
-        "summary": _ask_text("Ideal one-sentence summary", case.summary),
-        "difficulty": _ask_choice("Difficulty", Difficulty, case.difficulty),
-        "traits": _ask_traits(case.traits),
-        "why": _ask_text("Why this case matters", case.why),
+        "category": category,
+        "summary": summary,
+        "difficulty": difficulty,
+        "traits": traits,
+        "why": _ask_text("Why it is worth testing", case.why, suggestion),
         "checked_by_person": True,
     }
     return Case.model_validate(case.model_dump() | fields)
@@ -107,7 +131,7 @@ def review(args: argparse.Namespace, settings: Settings) -> int:
             print(f"error: no case {args.id}", file=sys.stderr)
             return 2
     if not todo:
-        print("Nothing to review. Add emails with: regress golden add")
+        print("Nothing to review. Add emails with: uv run regress golden add")
         return 0
     print("Type q at any question to stop. Finished cases are already saved.")
     try:
@@ -124,8 +148,10 @@ def review(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def _ask_email() -> Email:
-    print("\nNew email. Type or paste it, then a line with only END. Type q to stop.")
-    subject = _ask("Subject (may be empty): ")
+    subject = _ask("Subject (Enter if none): ")
+    if subject.lower().startswith("subject:"):  # pasted together with its label
+        subject = subject[len("subject:") :].strip()
+    print("Email text, then END on its own line:")
     lines: list[str] = []
     while True:
         try:
@@ -134,7 +160,7 @@ def _ask_email() -> Email:
             raise Stop from exc
         if line.strip() == "q" and not lines:
             raise Stop
-        if line.strip() == "END":
+        if line.strip().upper() == "END":
             if "\n".join(lines).strip():
                 return Email(subject=subject, body="\n".join(lines))
             print("  The email is empty. Write something first.")
@@ -142,18 +168,39 @@ def _ask_email() -> Email:
         lines.append(line)
 
 
+def _progress(dataset: Dataset) -> str:
+    """One or two lines saying how far along the person is and what to write next."""
+    checked = sum(c.checked_by_person for c in dataset.cases)
+    text = f"{checked} of {MIN_CASES} emails done."
+    if waiting := len(dataset.cases) - checked:
+        text += f" {waiting} without answers yet: uv run regress golden review"
+    categories, kinds = missing_kinds(dataset)
+    for label, counts in (("Categories", categories), ("Tricky kinds", kinds)):
+        if counts:
+            needed = ", ".join(f"{n} {name.replace('_', ' ')}" for name, n in counts.items())
+            text += f"\n{label} still needed: {needed}"
+    return text
+
+
 def add(args: argparse.Namespace, settings: Settings) -> int:
     dataset = load_dataset(settings.dataset)
+    print(GUIDE)
     try:
         while True:
+            print(f"\n{'-' * 70}\n{_progress(dataset)}\n")
             email = _ask_email()
             if dataset.contains(email):
                 print("This email is already in the dataset.")
                 continue
-            case = _ask_answer(Case(id=dataset.next_id(), email=email))
+            # Saved before the questions, so stopping half way doesn't lose the typed email.
+            case = Case(id=dataset.next_id(), email=email)
             dataset = dataset.with_case(case)
             save_dataset(dataset, settings.dataset)
-            print(f"Saved {case.id}. Now {len(dataset.cases)} cases.")
+            dataset = dataset.with_case(_ask_answer(case))
+            save_dataset(dataset, settings.dataset)
+            print(
+                f"Saved {case.id}. To change it later: uv run regress golden review --id {case.id}"
+            )
     except Stop:
         print("\nStopped.")
     return status(args, settings)
@@ -163,8 +210,8 @@ def import_emails(args: argparse.Namespace, settings: Settings) -> int:
     dataset = load_dataset(settings.dataset)
     try:
         emails = split_emails(args.emails.read_text(encoding="utf-8-sig"))
-    except ValidationError:
-        print("error: one of the emails has a subject but no body", file=sys.stderr)
+    except EmptyEmail as exc:
+        print(f"error: {exc}. Nothing was added", file=sys.stderr)
         return 2
     added = 0
     for email in emails:
@@ -173,7 +220,7 @@ def import_emails(args: argparse.Namespace, settings: Settings) -> int:
             added += 1
     save_dataset(dataset, settings.dataset)
     print(f"Added {added} emails, skipped {len(emails) - added} already there.")
-    print("They need answers from a person: regress golden review")
+    print("They need answers from a person: uv run regress golden review")
     return 0
 
 
@@ -198,6 +245,8 @@ def status(args: argparse.Namespace, settings: Settings) -> int:
             print(f"  - {item}")
     else:
         print("Ready: nothing is missing.")
+    if len(dataset.cases) > MAX_CASES:
+        print(f"Note: more than {MAX_CASES} cases makes each run slow.")
     return 0
 
 

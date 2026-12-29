@@ -77,3 +77,14 @@ Choices made and why, newest milestone last.
   that separates the per-minute limit from the daily one, so the reset time decides: over 90
   seconds means stop.
 - **Time per email is the time of the successful request only,** without waiting for limits.
+
+## Review pass
+
+- **A change can't loosen the limits that judge it.** With `--against`, the limits come from the old
+  version, like the baseline.
+- **Normal variation looks at the latest 10 baseline runs only.** An online model can change
+  without notice, and one odd old run would otherwise soften every later alarm.
+- **An empty reply counts as a bad answer,** not as a missing one. Asking again would give the same,
+  so the check could never finish.
+- **`golden add` saves the email before asking about it,** so stopping half way loses nothing. The
+  case counts only once every question is answered.

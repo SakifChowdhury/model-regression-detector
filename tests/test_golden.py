@@ -14,7 +14,9 @@ from regression_detector.golden import (
     save_dataset,
     split_emails,
 )
+from regression_detector.golden_cli import GUIDE
 from regression_detector.models import Category
+from regression_detector.prompts import load_prompt
 
 ROOT = Path(__file__).parent.parent
 ANSWER = {"category": "billing", "summary": "s", "difficulty": "easy", "why": "w"}
@@ -97,9 +99,45 @@ def test_add_saves_a_checked_case(file, answer):
     assert saved.traits == ["mixed_languages", "very_short"]
 
 
-def test_stopping_half_way_never_saves_a_half_answer(file, answer):
+def test_stopping_half_way_keeps_the_email_but_not_a_half_answer(file, answer, capsys):
     answer("", "Hello", "END", "1", "summary")
     assert golden("add", file) == 0
+    (saved,) = load_dataset(file).cases
+    assert saved.email.body == "Hello"
+    assert not saved.has_answer
+    assert not saved.checked_by_person
+
+    answer("", "2", "Broken.", "1", "", "")
+    golden("review", file)
+    assert load_dataset(file).cases[0].checked_by_person
+
+
+def test_adding_is_quick_and_says_what_is_still_needed(file, answer, capsys):
+    answer("Subject: Hi", "Pasted", "end", "b", "Wants it.", "h", "3 5", "", "", "Next", "END")
+    golden("add", file)
+    saved = load_dataset(file).cases[0]
+    assert (saved.email.subject, saved.email.body) == ("Hi", "Pasted")
+    assert saved.why == "billing email with typos, sarcasm"
+    out = capsys.readouterr().out
+    assert "If two fit, pick the one the customer needs solved first." in out
+    assert "0 of 50 emails done." in out
+    assert "1 of 50 emails done." in out
+    assert "7 billing, 8 technical" in out
+    assert "golden review --id case001" in out
+
+
+def test_the_guide_gives_the_same_rules_as_the_prompt():
+    system = load_prompt("v2", ROOT / "prompts").system
+    for line in GUIDE.splitlines()[1:5]:
+        name, _, rule = line.strip().partition(" ")
+        assert f"- {name}: {rule.strip()}" in system
+
+
+def test_import_says_which_email_is_empty(file, tmp_path, capsys):
+    source = tmp_path / "emails.txt"
+    source.write_text("Subject: A\nfirst\n---\nSubject: Only this\n")
+    assert golden("import", file, str(source)) == 2
+    assert "email 2 (Subject: Only this) has a subject but no text" in capsys.readouterr().err
     assert load_dataset(file).cases == []
 
 

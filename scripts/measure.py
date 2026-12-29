@@ -4,6 +4,8 @@ Uses the made-up demo emails and the word-matching stand-in, not an AI model. Th
 at random for a share of the emails, to imitate a model that varies by chance.
 
     uv run python scripts/measure.py
+
+The table is also saved in scripts/measure_result.txt. The README's numbers come from there.
 """
 
 import re
@@ -24,6 +26,7 @@ SETTINGS = load_settings(ROOT / "demo" / "regress.yaml")
 DATASET = load_dataset(SETTINGS.dataset)
 GOOD = load_prompt("good", SETTINGS.prompts)
 NOISE_PERCENT = (0, 5, 10)
+RESULT = ROOT / "scripts" / "measure_result.txt"
 TRIALS = 40  # per kind of change and noise level
 BASELINE_RUNS = 5
 IN_MEMORY = Path(":memory:")  # SQLite's name for a database that is never written to disk
@@ -96,12 +99,19 @@ def main() -> None:
     reworded = load_prompt("reworded", SETTINGS.prompts)
     changes = {"nothing changed": GOOD, "harmless rewording": reworded} | planted()
     noises = "".join(f"{f'{n}% noise':>16}" for n in NOISE_PERCENT)
-    print(f"{len(DATASET.usable)} made-up emails, word-matching stand-in, not an AI model.")
-    print(f"{TRIALS} trials with noise, 1 without. {BASELINE_RUNS} baseline runs in each.")
-    print(f"Each cell: critical / any alarm\n\n{'change':<30}{'true drop':>10}{noises}")
+    lines = [
+        f"{len(DATASET.usable)} made-up emails, word-matching stand-in, not an AI model.",
+        f"{TRIALS} trials with noise, 1 without. {BASELINE_RUNS} baseline runs in each.",
+        "Each cell: critical / any alarm",
+        "",
+        f"{'change':<30}{'true drop':>10}{noises}",
+    ]
+    print("\n".join(lines))
     with ProcessPoolExecutor(max_workers=3) as pool:
         for row in pool.map(measure, range(len(changes)), changes, changes.values()):
             print(row, flush=True)
+            lines.append(row)
+    RESULT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

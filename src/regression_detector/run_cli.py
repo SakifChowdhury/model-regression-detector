@@ -72,7 +72,7 @@ def _runs(args: argparse.Namespace, settings: Settings) -> int:
     with Store(settings.database) as store:
         runs = store.runs()
         if not runs:
-            print("No runs yet. Start one with: regress run --prompt v1")
+            print("No runs yet. Start one with: uv run regress run --prompt v1")
             return 0
         print(f"{'run':>4}  {'started (UTC)':<16}  {'prompt':<12}  {'right':>6}  summary  model")
         for run in runs:

@@ -63,7 +63,8 @@ flowchart LR
 
 **These are not results of an AI model.** `scripts/measure.py` uses 40 made-up emails that no person
 checked, and a simple word matcher that follows the prompt's text. It answers at random for some of
-the emails, to imitate a model that varies by chance.
+the emails, to imitate a model that varies by chance. The full table is in
+[measure_result.txt](scripts/measure_result.txt).
 
 | | No random answers | 5% random | 10% random |
 |---|---|---|---|
@@ -86,7 +87,9 @@ the emails, to imitate a model that varies by chance.
    `openrouter:<name>:free`. Names that don't end in `:free` are refused, because they can cost money.
 
 ```
-uv run regress golden add                       # write a test case and its right answer
+uv run regress golden add                       # write test cases, one at a time
+uv run regress golden import emails.txt         # or add many, separated by lines with only ---
+uv run regress golden review                    # and answer them afterwards
 uv run regress golden status                    # see what is still missing
 uv run regress run --prompt v1 --repeat 5       # measure the baseline
 uv run regress check --against main --record    # test a prompt or model change, save the answers

@@ -22,6 +22,10 @@ class GoldenError(Exception):
     """The dataset file is missing or wrong."""
 
 
+class EmptyEmail(Exception):
+    """An email in an import file has no text."""
+
+
 class Difficulty(StrEnum):
     EASY = "easy"
     MEDIUM = "medium"
@@ -128,7 +132,14 @@ def save_dataset(dataset: Dataset, path: Path) -> None:
 def split_emails(text: str) -> list[Email]:
     """Read many emails from one text file, separated by lines holding only '---'."""
     parts = re.split(r"^---[ \t]*$", text, flags=re.MULTILINE)
-    return [parse_email(part) for part in parts if part.strip()]
+    emails = []
+    for number, part in enumerate((p for p in parts if p.strip()), 1):
+        try:
+            emails.append(parse_email(part))
+        except ValidationError as exc:
+            first_line = part.strip().splitlines()[0]
+            raise EmptyEmail(f"email {number} ({first_line}) has a subject but no text") from exc
+    return emails
 
 
 def parse_email(text: str) -> Email:
@@ -139,22 +150,30 @@ def parse_email(text: str) -> Email:
     return Email(body=text)
 
 
+def missing_kinds(dataset: Dataset) -> tuple[dict[Category, int], dict[Trait, int]]:
+    """How many more checked cases each category and each tricky kind needs."""
+    checked = [c for c in dataset.cases if c.checked_by_person]
+    by_category = Counter(c.category for c in checked)
+    by_trait = Counter(t for c in checked for t in set(c.traits))
+    return (
+        {
+            c: MIN_PER_CATEGORY - by_category[c]
+            for c in Category
+            if by_category[c] < MIN_PER_CATEGORY
+        },
+        {t: MIN_PER_TRAIT - by_trait[t] for t in Trait if by_trait[t] < MIN_PER_TRAIT},
+    )
+
+
 def gaps(dataset: Dataset) -> list[str]:
     """What is still missing, counting only cases a person has checked."""
     checked = [c for c in dataset.cases if c.checked_by_person]
     missing = []
     if len(checked) < MIN_CASES:
         missing.append(f"{MIN_CASES - len(checked)} more checked cases (at least {MIN_CASES})")
-    if len(dataset.cases) > MAX_CASES:
-        missing.append(f"nothing more: over {MAX_CASES} cases makes each run slow")
-    by_category = Counter(c.category for c in checked)
-    for category in Category:
-        if (short := MIN_PER_CATEGORY - by_category[category]) > 0:
-            missing.append(f"{short} more {category} cases")
-    by_trait = Counter(t for c in checked for t in set(c.traits))
-    for trait in Trait:
-        if (short := MIN_PER_TRAIT - by_trait[trait]) > 0:
-            missing.append(f"{short} more with {trait.replace('_', ' ')}")
+    categories, traits = missing_kinds(dataset)
+    missing += [f"{short} more {category} cases" for category, short in categories.items()]
+    missing += [f"{short} more with {t.replace('_', ' ')}" for t, short in traits.items()]
     if not any(c.difficulty is Difficulty.HARD for c in checked):
         missing.append("some hard cases")
     return missing

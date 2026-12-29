@@ -17,7 +17,7 @@ def chance_note(result: Comparison) -> str:
     """Says how much of the change could be random variation."""
     flips = len(result.got_worse) + len(result.got_better)
     if result.spread is None:
-        note = "Normal variation is not measured yet: repeat the baseline with run --repeat 5."
+        note = "Normal variation is not measured yet: add --repeat 5 to repeat the baseline."
     else:
         note = f"{result.repeats} runs of the baseline differ by up to {result.spread:.1f} points."
     if flips:
