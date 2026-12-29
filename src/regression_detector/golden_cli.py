@@ -25,17 +25,23 @@ from .prompts import list_prompt_ids, load_prompt
 from .settings import Settings
 
 # The same definitions the prompts give the model, so both sides follow the same rules.
-GUIDE = """\
+CATEGORY_GUIDE = """\
 Which category?
   billing    charges, invoices, refunds, plan prices
   technical  something is broken, slow, or not working as expected
   account    login, password, profile, access, closing an account
   general    anything else, such as feedback or a question before buying
   If two fit, pick the one the customer needs solved first.
+"""
 
+ADD_GUIDE = """\
 Use made-up or anonymous emails: later they are sent to an online model.
 For each email: paste it, type END on its own line, then answer 5 short questions.
 Each email is saved as soon as you finish it. Type q to stop, and continue any day."""
+
+
+class Skip(Exception):
+    """The person wants to leave this case for later."""
 
 
 class Stop(Exception):
@@ -75,10 +81,16 @@ def _menu(options: type[StrEnum]) -> str:
     return "  ".join(f"{i}={m.value.replace('_', ' ')}" for i, m in enumerate(options, 1))
 
 
-def _ask_choice[E: StrEnum](label: str, options: type[E], current: E | None) -> E:
+def _ask_choice[E: StrEnum](
+    label: str, options: type[E], current: E | None, *, can_skip: bool = False
+) -> E:
     hint = f" [Enter keeps: {current}]" if current else ""
+    if can_skip:
+        hint += ", s to skip this email"
     while True:
         reply = _ask(f"{label} ({_menu(options)}){hint}: ")
+        if can_skip and reply == "s":
+            raise Skip
         if choice := (current if not reply else _match(options, reply)):
             return choice
         print("  Please pick one from the list, or q to stop.")
@@ -98,9 +110,9 @@ def _ask_traits(current: list[Trait]) -> list[Trait]:
         print("  Use the numbers from the list, such as: 1 3")
 
 
-def _ask_answer(case: Case) -> Case:
+def _ask_answer(case: Case, *, can_skip: bool = False) -> Case:
     """Ask for every answer field. The person's replies are what makes the case trusted."""
-    category = _ask_choice("Category", Category, case.category)
+    category = _ask_choice("Category", Category, case.category, can_skip=can_skip)
     summary = _ask_text("One sentence saying what the customer wants", case.summary)
     difficulty = _ask_choice("Difficulty", Difficulty, case.difficulty)
     traits = _ask_traits(case.traits)
@@ -133,13 +145,16 @@ def review(args: argparse.Namespace, settings: Settings) -> int:
     if not todo:
         print("Nothing to review. Add emails with: uv run regress golden add")
         return 0
+    print(CATEGORY_GUIDE)
     print("Type q at any question to stop. Finished cases are already saved.")
     try:
         for number, case in enumerate(todo, 1):
             _show_case(case, f"{number} of {len(todo)}")
-            if _ask("Enter to answer, s to skip: ") == "s":
+            try:
+                answered = _ask_answer(case, can_skip=True)
+            except Skip:
                 continue
-            dataset = dataset.with_case(_ask_answer(case))
+            dataset = dataset.with_case(answered)
             save_dataset(dataset, settings.dataset)
             print(f"Saved {case.id}.")
     except Stop:
@@ -184,7 +199,8 @@ def _progress(dataset: Dataset) -> str:
 
 def add(args: argparse.Namespace, settings: Settings) -> int:
     dataset = load_dataset(settings.dataset)
-    print(GUIDE)
+    print(CATEGORY_GUIDE)
+    print(ADD_GUIDE)
     try:
         while True:
             print(f"\n{'-' * 70}\n{_progress(dataset)}\n")

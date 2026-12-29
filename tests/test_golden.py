@@ -14,7 +14,7 @@ from regression_detector.golden import (
     save_dataset,
     split_emails,
 )
-from regression_detector.golden_cli import GUIDE
+from regression_detector.golden_cli import CATEGORY_GUIDE
 from regression_detector.models import Category
 from regression_detector.prompts import load_prompt
 
@@ -107,7 +107,7 @@ def test_stopping_half_way_keeps_the_email_but_not_a_half_answer(file, answer, c
     assert not saved.has_answer
     assert not saved.checked_by_person
 
-    answer("", "2", "Broken.", "1", "", "")
+    answer("2", "Broken.", "1", "", "")
     golden("review", file)
     assert load_dataset(file).cases[0].checked_by_person
 
@@ -128,7 +128,7 @@ def test_adding_is_quick_and_says_what_is_still_needed(file, answer, capsys):
 
 def test_the_guide_gives_the_same_rules_as_the_prompt():
     system = load_prompt("v2", ROOT / "prompts").system
-    for line in GUIDE.splitlines()[1:5]:
+    for line in CATEGORY_GUIDE.splitlines()[1:5]:
         name, _, rule = line.strip().partition(" ")
         assert f"- {name}: {rule.strip()}" in system
 
@@ -157,7 +157,7 @@ def test_import_then_review(file, tmp_path, answer):
     assert [c.email.body for c in cases] == ["first", "second"]
     assert not any(c.checked_by_person or c.has_answer for c in cases)
 
-    answer("s", "", "tech", "Broken.", "2", "", "Common.")
+    answer("s", "tech", "Broken.", "2", "", "Common.")
     assert golden("review", file) == 0
     first, second = load_dataset(file).cases
     assert not first.checked_by_person
@@ -167,7 +167,7 @@ def test_import_then_review(file, tmp_path, answer):
 def test_review_keeps_a_current_answer_on_enter(file, answer):
     before = case(**ANSWER, traits=["typos"])
     save_dataset(Dataset(cases=[before]), file)
-    answer("", "", "", "", "", "")
+    answer("", "", "", "", "")
     golden("review", file)
     after = load_dataset(file).cases[0]
     assert after == before.model_copy(update={"checked_by_person": True})
