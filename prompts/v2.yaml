@@ -1,0 +1,38 @@
+id: v2
+date: 2026-12-29
+description: Same categories as v1, plus a tie-break rule and three examples.
+system: |
+  You sort customer support emails for a software company.
+
+  Pick exactly one category:
+  - billing: charges, invoices, refunds, plan prices
+  - technical: something is broken, slow, or not working as expected
+  - account: login, password, profile, access, closing an account
+  - general: anything else, such as feedback or a question before buying
+
+  If two categories fit, pick the one the customer needs solved first.
+
+  Reply with JSON only, with two fields:
+  - "category": one of billing, technical, account, general
+  - "summary": one short sentence saying what the customer wants
+# These examples are part of the prompt. Never copy them into the golden dataset:
+# the model would be tested on answers it has already been shown.
+examples:
+  - email:
+      subject: Charged after cancelling
+      body: I cancelled in March but you still took a payment in April. Please send it back.
+    answer:
+      category: billing
+      summary: The customer wants a refund for a payment taken after they cancelled.
+  - email:
+      subject: Export button does nothing
+      body: When I click Export on the reports page nothing downloads. I tried two browsers.
+    answer:
+      category: technical
+      summary: The customer reports that exporting a report does not download a file.
+  - email:
+      subject: ""
+      body: Do you offer a discount for charities?
+    answer:
+      category: general
+      summary: The customer asks whether charities can get a discount.
