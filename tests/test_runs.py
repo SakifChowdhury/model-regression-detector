@@ -1,4 +1,5 @@
 import json
+import sqlite3
 
 import pytest
 from conftest import write_settings
@@ -150,6 +151,17 @@ def test_a_file_that_is_not_a_database(tmp_path):
     path = tmp_path / "r.db"
     path.write_text("hello, not a database" * 100)
     with pytest.raises(StoreError, match="not a usable"):
+        Store(path)
+
+
+def test_a_database_from_an_older_version_is_explained(tmp_path):
+    path = tmp_path / "r.db"
+    with Store(path):
+        pass
+    with sqlite3.connect(path) as db:
+        db.execute("ALTER TABLE runs DROP COLUMN verdict")
+    db.close()
+    with pytest.raises(StoreError, match="another version"):
         Store(path)
 
 

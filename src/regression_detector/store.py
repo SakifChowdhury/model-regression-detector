@@ -88,9 +88,23 @@ class Store:
             self._db.execute("PRAGMA journal_mode = WAL")
             self._db.execute("PRAGMA synchronous = NORMAL")
             self._db.executescript(_SCHEMA)
+            outdated = self._outdated()
         except sqlite3.DatabaseError as exc:
             self._db.close()
             raise StoreError(f"{path} is not a usable results database: {exc}") from exc
+        if outdated:
+            self._db.close()
+            raise StoreError(
+                f"{path} was made by another version of this program. "
+                "Rename it to keep it, and a new one will be made"
+            )
+
+    def _outdated(self) -> bool:
+        expected = {"runs": set(Run.model_fields), "results": {"run_id", *_CASE_COLUMNS}}
+        return any(
+            {row["name"] for row in self._db.execute(f"PRAGMA table_info({table})")} != columns
+            for table, columns in expected.items()
+        )
 
     def __enter__(self) -> Self:
         return self
