@@ -1,32 +1,30 @@
-"""The commands that compare runs."""
+"""The commands that compare runs, and show the reports."""
 
 import argparse
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-from .alerts import alert_text
-from .compare import Comparison, Level, Pair, compare_runs, find_baseline
+from .alerts import alert_text, log_alert
+from .compare import Comparison, Level, compare_runs, find_baseline, history
 from .llm import make_model
 from .prompts import load_prompt
+from .report import save_report
 from .settings import Settings
 from .store import Store
 
-
-def _print_pairs(title: str, pairs: list[Pair]) -> None:
-    if pairs:
-        print(f"\n{title}")
-    for pair in pairs:
-        text = " ".join(f"{pair.new.subject} {pair.new.body}".split())
-        old, new = (c.category or c.status for c in (pair.old, pair.new))
-        print(f"  {pair.new.case_id}  {old} -> {new} (right: {pair.new.expected_category})")
-        print(f"      {text[:90]}")
+PORT = 8001
 
 
-def print_comparison(result: Comparison) -> None:
-    print(alert_text(result))
-    print("\nPer category:")
-    for name, (old, new) in result.categories.items():
-        print(f"  {name:<10} {old.correct}/{old.cases} -> {new.correct}/{new.cases}")
-    _print_pairs("From right to wrong:", result.got_worse)
-    _print_pairs("From wrong to right:", result.got_better)
+def judge_change(store: Store, baseline_id: int, run_id: int, settings: Settings) -> Comparison:
+    """Compare, then print the alert, log it and save the report."""
+    result = compare_runs(store, baseline_id, run_id, settings)
+    text = alert_text(result)
+    print(text)
+    trend = history(store, result.candidate)
+    report = save_report(result, trend, settings.runs / "reports")
+    print(f"  report: {report}")
+    log_alert(text, settings.runs / "alerts.log")
+    return result
 
 
 def _compare(args: argparse.Namespace, settings: Settings) -> int:
@@ -37,15 +35,24 @@ def _compare(args: argparse.Namespace, settings: Settings) -> int:
             model = make_model(settings.baseline_model, settings.timeout_s)
             candidate = store.run(args.run_id)
             baseline_id = find_baseline(store, candidate, prompt.content_hash, model.name).id
-        result = compare_runs(store, baseline_id, args.run_id, settings)
-    print_comparison(result)
+        result = judge_change(store, baseline_id, args.run_id, settings)
     return 1 if result.level is Level.CRITICAL else 0
+
+
+def _serve(args: argparse.Namespace, settings: Settings) -> int:
+    folder = settings.runs / "reports"
+    folder.mkdir(parents=True, exist_ok=True)
+    handler = partial(SimpleHTTPRequestHandler, directory=str(folder))
+    with ThreadingHTTPServer(("127.0.0.1", PORT), handler) as server:
+        print(f"Reports are at http://127.0.0.1:{PORT} (Ctrl+C stops)", flush=True)
+        server.serve_forever()
+    return 0
 
 
 def add_commands(commands: argparse._SubParsersAction) -> None:
     cmd = commands.add_parser(
         "compare",
-        help="compare a run with the baseline",
+        help="compare a run with the baseline and write a report",
         description="Exit code: 0 ok or warning, 1 critical, 2 could not compare.",
     )
     cmd.add_argument("run_id", type=int, help="the new run")
@@ -53,3 +60,6 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
         "--baseline", type=int, help="compare with this run instead of the latest baseline run"
     )
     cmd.set_defaults(run=_compare)
+
+    cmd = commands.add_parser("serve", help=f"show the saved reports on port {PORT}")
+    cmd.set_defaults(run=_serve)

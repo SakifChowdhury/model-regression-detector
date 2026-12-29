@@ -1,5 +1,8 @@
 """Says in a few lines what a comparison found."""
 
+from datetime import UTC, datetime
+from pathlib import Path
+
 from .compare import Comparison
 
 
@@ -62,3 +65,9 @@ def alert_text(result: Comparison) -> str:
         checked = result.candidate.checked_cases
         lines.append(f"  careful: a person checked only {checked} of these test cases")
     return "\n".join(lines)
+
+
+def log_alert(text: str, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="\n") as log:
+        log.write(f"{datetime.now(UTC):%Y-%m-%d %H:%M} UTC\n{text}\n\n")
