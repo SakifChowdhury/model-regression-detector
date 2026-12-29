@@ -7,18 +7,12 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from . import golden_cli
 from .feature import classify
+from .golden import GoldenError, parse_email
 from .llm import DEFAULT_MODEL, DEFAULT_TIMEOUT_S, make_model
-from .models import Email, Result, Status
+from .models import Result, Status
 from .prompts import PromptError, load_prompt
-
-
-def parse_email(text: str) -> Email:
-    """Read an email whose first line may be 'Subject: ...'."""
-    first, _, rest = text.lstrip().partition("\n")
-    if first.lower().startswith("subject:"):
-        return Email(subject=first[len("subject:") :].strip(), body=rest)
-    return Email(body=text)
 
 
 def _positive(text: str) -> float:
@@ -82,16 +76,21 @@ def build_parser() -> argparse.ArgumentParser:
     cmd.add_argument("--prompts-dir", type=Path, default=Path("prompts"))
     cmd.add_argument("--json", action="store_true", help="print the full result as JSON")
     cmd.set_defaults(run=_classify)
+    golden_cli.add_commands(commands)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     # Windows consoles may not default to UTF-8, and emails can be in any language.
-    for stream in (sys.stdout, sys.stderr):
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     args = build_parser().parse_args(argv)
-    return args.run(args)
+    try:
+        return args.run(args)
+    except (GoldenError, PromptError, OSError, UnicodeDecodeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

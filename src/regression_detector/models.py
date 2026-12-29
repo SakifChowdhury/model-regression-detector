@@ -1,5 +1,6 @@
 """The typed data that moves between the parts of the system."""
 
+import hashlib
 from enum import StrEnum
 from typing import Annotated, Self
 
@@ -10,6 +11,12 @@ NonBlank = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+def fingerprint(item: BaseModel, include: set[str]) -> str:
+    """A short code that changes when any of these fields changes."""
+    text = item.model_dump_json(include=include)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
 class Category(StrEnum):
