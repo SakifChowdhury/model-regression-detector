@@ -29,8 +29,9 @@ uv run regress --settings demo/regress.yaml check --prompt damaged
 http://127.0.0.1:8001 and choose the newest report. Show the category table, then one email with
 its old, new and right answer, then the chart.
 
-**2:15 Why trust it.** "It repeats the baseline to learn how much scores move by chance. I also
-planted regressions on purpose and counted how many it caught." Show the results in the README.
+**2:15 Why trust it.** "It can repeat the baseline to learn how much scores move by chance. I also
+planted regressions on purpose and counted how many it caught." Show the simulation table in the README, and say it is
+a simulation.
 
 **2:45 Be honest.** "This demo uses made-up emails and a word-matching stand-in, so it runs
 anywhere. The same tool runs a real model with test cases checked by a person."

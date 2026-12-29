@@ -119,9 +119,10 @@ def _check(args: argparse.Namespace, settings: Settings) -> int:
             run_id = run_all(prompt, dataset, name, new_model, judge, store, show_progress)
             print()
             levels.append(judge_change(store, baseline_id, run_id, settings).level)
-    if args.record:
-        save_answers(saved, settings.answers)
-        print(f"\nSaved {len(saved)} answers to {settings.answers}. Commit this file too.")
+        # Inside the journal: if this fails, the answers must still be there to continue with.
+        if args.record:
+            save_answers(saved, settings.answers)
+            print(f"\nSaved {len(saved)} answers to {settings.answers}. Commit this file too.")
     blocked = levels.count(Level.CRITICAL)
     print(f"\n{'BLOCKED' if blocked else 'PASSED'}: {len(levels)} checked, {blocked} critical")
     return 1 if blocked else 0

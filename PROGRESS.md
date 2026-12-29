@@ -26,6 +26,8 @@ uv run pytest
 
 ## Waiting for the owner
 
+The build itself is finished. Nothing below blocks trying the demo.
+
 - **Golden cases:** `uv run regress golden add` asks for them one at a time.
   `uv run regress golden status` shows what is missing.
 - **OpenRouter key:** make a free one at https://openrouter.ai/keys, copy `.env.example` to `.env`
@@ -41,7 +43,7 @@ uv run pytest
 - When there is a key: pick a free model that supports structured outputs and set it in
   `regress.yaml`. Run the sample email with `v1` and `v2` first, and check the answers and token
   counts. If OpenRouter finds no provider, look at `require_parameters` in `openrouter.py`.
-- Then `regress run --prompt v1 --repeat 5`, and put the real numbers in the README. With 50 cases
+- Then `regress run --prompt v1 --repeat 5`, and fill the empty table in the README. With 50 cases
   that is 250 requests, about 5 days at 50 a day. Rerun the same command each day.
 - `scripts/measure.py` takes about a minute. Rerun it if the comparison rules change, and update
-  the README's table.
+  the README's simulation table.

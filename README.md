@@ -8,23 +8,19 @@ general, and writes a one-sentence summary.
 
 ## Measured results
 
-**No real AI model has been tested yet.** These numbers measure the alarm itself. They come from
-`scripts/measure.py`, using 40 made-up emails that no person checked and a simple word-matching
-stand-in that follows the prompt's text. The stand-in answers at random for some of the emails, to
-imitate a model that varies by chance.
+**No real AI model has been tested yet,** so these are empty on purpose.
 
-| | No random answers | 5% random | 10% random |
-|---|---|---|---|
-| Harmful prompt changes that raised an alarm | 10 of 10 | 380 of 400 | 364 of 400 |
-| Harmless or no change that raised an alarm | 0 of 2 | 4 of 80 | 9 of 80 |
+| With a real model and cases checked by a person | Result |
+|---|---|
+| Model and date | not measured yet |
+| Right category, overall | not measured yet |
+| Right category: billing, technical, account, general | not measured yet |
+| Average summary score, and how often the judge agrees with a person | not measured yet |
+| Regressions caught, out of those planted on purpose | not measured yet |
+| False alarms when nothing changed | not measured yet |
+| Time for a full run | not measured yet |
 
-- The 10 harmful changes cost between 5 and 45 points of accuracy. All the misses with random
-  answers were among the changes costing 15 points or less.
-- An alarm is a warning or a block. Of the harmless changes, 1 of 160 was wrongly blocked.
-- An eleventh change, "billing cut to 6 words", is in neither row: it moved mistakes from one
-  category to another without changing the total. It raised an alarm 23 times in 80.
-
-Still to measure with a real model: accuracy per category and the time for a full run.
+The alarm logic has been tested in a [simulation](#simulation-of-the-alarm), without AI.
 
 ## Try it
 
@@ -53,7 +49,7 @@ flowchart LR
 ```
 
 - **Blocks** when accuracy falls by more than 8 points, and **warns** above 3. Both are settings.
-- **Measures chance.** It repeats the baseline, and a drop no bigger than the baseline's own
+- **Measures chance.** Add `--repeat 5` to repeat the baseline. A drop no bigger than its own
   variation is softened by one level.
 - **Looks inside the total.** Damage to a single category gives a warning even when the overall
   number looks fine.
@@ -62,6 +58,23 @@ flowchart LR
   only warn, never block. `regress rate` compares its scores with a person's.
 - **Refuses unfair comparisons:** unfinished runs, a model that did not answer, or test cases
   whose right answer was edited.
+
+## Simulation of the alarm
+
+**These are not results of an AI model.** `scripts/measure.py` uses 40 made-up emails that no person
+checked, and a simple word matcher that follows the prompt's text. It answers at random for some of
+the emails, to imitate a model that varies by chance.
+
+| | No random answers | 5% random | 10% random |
+|---|---|---|---|
+| Harmful prompt changes that raised an alarm | 10 of 10 | 380 of 400 | 364 of 400 |
+| Harmless or no change that raised an alarm | 0 of 2 | 4 of 80 | 9 of 80 |
+
+- The 10 harmful changes cost between 5 and 45 points of accuracy. All the misses with random
+  answers were among the changes costing 15 points or less.
+- An alarm is a warning or a block. Of the harmless changes, 1 of 160 was wrongly blocked.
+- An eleventh change, "billing cut to 6 words", is in neither row: it moved mistakes from one
+  category to another without changing the total. It raised an alarm 23 times in 80.
 
 ## Use it for real
 

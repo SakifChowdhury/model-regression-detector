@@ -46,7 +46,8 @@ class Journal:
 
     def __exit__(self, exc_type: type[BaseException] | None, *_: object) -> None:
         self._file.close()
-        if exc_type is None and self._complete:
+        nothing_saved = self._path.stat().st_size == 0
+        if nothing_saved or (exc_type is None and self._complete):
             self._path.unlink()
 
     def wrap(self, model: Model) -> "JournaledModel":

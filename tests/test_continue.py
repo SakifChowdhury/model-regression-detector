@@ -93,6 +93,24 @@ def test_check_with_a_judge_continues_and_records_everything(tmp_path, command):
     assert run(*args, "--replay") == 0
 
 
+def test_answers_survive_when_the_final_file_cannot_be_written(tmp_path, command):
+    model = LimitedModel(per_day=1000)
+    run = command(model)
+    args = ("check", "--prompt", "reworded", "--record")
+    (tmp_path / "answers.json").mkdir()  # a folder in the way
+    assert run(*args) == 2
+    (tmp_path / "answers.json").rmdir()
+    assert run(*args) == 0
+    assert model.asked == 2 * CASES
+    assert unfinished(tmp_path) == []
+
+
+def test_a_command_that_got_no_answers_leaves_no_file(tmp_path, command):
+    run = command(LimitedModel(per_day=0))
+    assert run("run", "--prompt", "good") == 2
+    assert unfinished(tmp_path) == []
+
+
 def test_only_failed_questions_are_asked_again(tmp_path, command):
     class Flaky(LimitedModel):
         def complete(self, messages, schema):
