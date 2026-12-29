@@ -103,7 +103,9 @@ Finish them in order. A milestone is done only when its check passes.
 
 ## Needs the owner
 
-- Write or confirm the golden cases. The guide is clear that an AI should not make up this data, because it is the truth everything is measured against. Claude may build the tool and list which kinds of case are missing.
+- Review the golden cases. The owner asked Claude to draft them (2026-12-29), although the guide says an
+  AI should not make up this data, because it is the truth everything is measured against. So each
+  case says who drafted it, and counts as checked only after the owner has confirmed it.
 - Record the demo video at the end, using the script.
 
 Keep building whatever doesn't depend on these while waiting.

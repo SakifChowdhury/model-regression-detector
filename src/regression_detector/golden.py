@@ -6,7 +6,7 @@ import re
 from collections import Counter
 from enum import StrEnum
 from pathlib import Path
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import Field, ValidationError, model_validator
 
@@ -48,6 +48,7 @@ class Case(Strict):
     difficulty: Difficulty | None = None
     traits: list[Trait] = Field(default_factory=list)
     why: NonBlank | None = None
+    drafted_by: Literal["person", "claude"] = "person"
     checked_by_person: bool = False
 
     @property
@@ -96,6 +97,9 @@ class Dataset(Strict):
     def next_id(self) -> str:
         numbers = [int(re.sub(r"\D", "", c.id)) for c in self.cases]
         return f"case{max(numbers, default=0) + 1:03}"
+
+    def without(self, case_id: str) -> "Dataset":
+        return Dataset(cases=[c for c in self.cases if c.id != case_id])
 
     def with_case(self, case: Case) -> "Dataset":
         """A copy with this case added, or replaced if its ID is already there."""
