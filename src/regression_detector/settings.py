@@ -1,9 +1,10 @@
 """Reads the settings file. Every path in it is relative to the file itself."""
 
 from pathlib import Path
+from typing import Self
 
 import yaml
-from pydantic import Field, ValidationError
+from pydantic import Field, ValidationError, model_validator
 
 from .models import NonBlank, Strict
 
@@ -21,6 +22,19 @@ class Settings(Strict):
     model: NonBlank
     judge: NonBlank
     timeout_s: float = Field(gt=0, allow_inf_nan=False)
+
+    baseline_prompt: NonBlank
+    baseline_model: NonBlank
+    warn_drop: float = Field(ge=0, le=100)
+    critical_drop: float = Field(ge=0, le=100)
+    drift_runs: int = Field(ge=2)
+    drift_limit: float = Field(ge=0, le=100)
+
+    @model_validator(mode="after")
+    def _critical_is_worse_than_warn(self) -> Self:
+        if self.critical_drop < self.warn_drop:
+            raise ValueError("critical_drop must not be below warn_drop")
+        return self
 
     @property
     def database(self) -> Path:

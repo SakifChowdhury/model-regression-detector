@@ -1,0 +1,16 @@
+# A demonstration that needs no AI model. The emails are made up and no person checked them,
+# and "wordmatch" only counts matching words. Its scores say nothing about a real model.
+prompts: prompts
+dataset: cases.json
+runs: ../runs/demo
+
+model: wordmatch
+judge: none
+timeout_s: 5
+
+baseline_prompt: good
+baseline_model: wordmatch
+warn_drop: 3
+critical_drop: 8
+drift_runs: 7
+drift_limit: 80

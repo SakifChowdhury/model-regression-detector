@@ -160,7 +160,9 @@ def test_agreement():
     assert result.judge_minus_person == pytest.approx(4 / 3)
 
 
-@pytest.mark.parametrize("change", [{"timeout_s": 0}, {"model": " "}, {"extra": 1}])
+@pytest.mark.parametrize(
+    "change", [{"timeout_s": 0}, {"model": " "}, {"extra": 1}, {"warn_drop": 9}]
+)
 def test_bad_settings(tmp_path, change):
     with pytest.raises(SettingsError):
         load_settings(write_settings(tmp_path, **change))

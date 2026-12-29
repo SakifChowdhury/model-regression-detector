@@ -1,0 +1,11 @@
+id: damaged
+date: 2026-12-29
+description: Damaged on purpose. Someone "tidied" the prompt and lost most of the detail.
+system: |
+  You sort customer support emails for a software company. Pick exactly one category:
+  - billing: invoice, refund
+  - technical: broken, error, access, password
+  - account: profile
+  - general: anything else
+  Reply with JSON only: "category" and "summary".
+examples: []

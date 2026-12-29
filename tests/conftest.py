@@ -13,6 +13,12 @@ def write_settings(folder: Path, **changes) -> Path:
         "model": "fake",
         "judge": "none",
         "timeout_s": 5,
+        "baseline_prompt": "v1",
+        "baseline_model": "fake",
+        "warn_drop": 3,
+        "critical_drop": 8,
+        "drift_runs": 7,
+        "drift_limit": 80,
     }
     path = folder / "regress.yaml"
     path.write_text(json.dumps(values | changes), encoding="utf-8")  # JSON is also valid YAML

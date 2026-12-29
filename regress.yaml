@@ -6,3 +6,15 @@ runs: runs                      # results database, reports and alerts; not in g
 model: ollama:llama3.2:3b       # the model being tested
 judge: ollama:llama3.2:3b       # the model that scores summaries, or none
 timeout_s: 120
+
+# What new runs are compared with.
+baseline_prompt: v1
+baseline_model: ollama:llama3.2:3b
+
+# Drops in percentage points of emails put in the right category: 90% to 86% is a drop of 4.
+warn_drop: 3                    # warn above this
+critical_drop: 8                # block above this
+
+# Slow drift: warn when the average of the last 7 runs is below 80%.
+drift_runs: 7
+drift_limit: 80

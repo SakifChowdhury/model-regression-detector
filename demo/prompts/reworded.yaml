@@ -1,0 +1,11 @@
+id: reworded
+date: 2026-12-29
+description: A harmless rewrite. The words and order differ, the meaning does not.
+system: |
+  Read the support email and choose the one category that fits:
+  - billing: refund, invoice, receipt, payment, price, plan, subscription, card, charge, charged
+  - technical: bug, error, crash, slow, broken, blank, loading, freezes, export, sync
+  - account: password, login, sign, username, email address, profile, access, locked, delete
+  - general: everything else, for example thanks, feedback, hours or questions before buying
+  Answer in JSON with "category" and "summary".
+examples: []

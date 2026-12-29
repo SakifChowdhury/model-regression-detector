@@ -1,0 +1,524 @@
+{
+  "cases": [
+    {
+      "id": "demo001",
+      "email": {
+        "subject": "",
+        "body": "I was charged twice this month, please refund one."
+      },
+      "category": "billing",
+      "summary": "I was charged twice this month, please refund one.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo002",
+      "email": {
+        "subject": "",
+        "body": "Can you send me the invoice for October?"
+      },
+      "category": "billing",
+      "summary": "Can you send me the invoice for October?",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo003",
+      "email": {
+        "subject": "",
+        "body": "My card was declined but the payment still shows as pending."
+      },
+      "category": "billing",
+      "summary": "My card was declined but the payment still shows as pending.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo004",
+      "email": {
+        "subject": "",
+        "body": "Why did the price of my plan go up?"
+      },
+      "category": "billing",
+      "summary": "Why did the price of my plan go up?",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo005",
+      "email": {
+        "subject": "",
+        "body": "I need a receipt for my subscription for my tax return."
+      },
+      "category": "billing",
+      "summary": "I need a receipt for my subscription for my tax return.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo006",
+      "email": {
+        "subject": "",
+        "body": "The refund you promised has not arrived."
+      },
+      "category": "billing",
+      "summary": "The refund you promised has not arrived.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo007",
+      "email": {
+        "subject": "",
+        "body": "Please move me to the yearly plan and charge the same card."
+      },
+      "category": "billing",
+      "summary": "Please move me to the yearly plan and charge the same card.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo008",
+      "email": {
+        "subject": "",
+        "body": "You took money from me again after I cancelled!"
+      },
+      "category": "billing",
+      "summary": "You took money from me again after I cancelled!",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo009",
+      "email": {
+        "subject": "",
+        "body": "Is VAT included on the invoice?"
+      },
+      "category": "billing",
+      "summary": "Is VAT included on the invoice?",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo010",
+      "email": {
+        "subject": "",
+        "body": "Oh great, another surprise charge. Lovely."
+      },
+      "category": "billing",
+      "summary": "Oh great, another surprise charge. Lovely.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo011",
+      "email": {
+        "subject": "",
+        "body": "The app is slow since the last update."
+      },
+      "category": "technical",
+      "summary": "The app is slow since the last update.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo012",
+      "email": {
+        "subject": "",
+        "body": "I get an error when I open reports."
+      },
+      "category": "technical",
+      "summary": "I get an error when I open reports.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo013",
+      "email": {
+        "subject": "",
+        "body": "The dashboard stays blank after loading."
+      },
+      "category": "technical",
+      "summary": "The dashboard stays blank after loading.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo014",
+      "email": {
+        "subject": "",
+        "body": "Sync between my phone and laptop is broken."
+      },
+      "category": "technical",
+      "summary": "Sync between my phone and laptop is broken.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo015",
+      "email": {
+        "subject": "",
+        "body": "There is a bug in the calendar, dates are one day off."
+      },
+      "category": "technical",
+      "summary": "There is a bug in the calendar, dates are one day off.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo016",
+      "email": {
+        "subject": "",
+        "body": "It freezes every time I attach a file."
+      },
+      "category": "technical",
+      "summary": "It freezes every time I attach a file.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo017",
+      "email": {
+        "subject": "",
+        "body": "Export gives me an empty spreadsheet."
+      },
+      "category": "technical",
+      "summary": "Export gives me an empty spreadsheet.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo018",
+      "email": {
+        "subject": "",
+        "body": "The app will crash when I rotate my tablet."
+      },
+      "category": "technical",
+      "summary": "The app will crash when I rotate my tablet.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo019",
+      "email": {
+        "subject": "",
+        "body": "Notifications stopped arriving yesterday."
+      },
+      "category": "technical",
+      "summary": "Notifications stopped arriving yesterday.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo020",
+      "email": {
+        "subject": "",
+        "body": "The invoice page shows an error and never finishes loading."
+      },
+      "category": "technical",
+      "summary": "The invoice page shows an error and never finishes loading.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo021",
+      "email": {
+        "subject": "",
+        "body": "I forgot my password and the reset link expired."
+      },
+      "category": "account",
+      "summary": "I forgot my password and the reset link expired.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo022",
+      "email": {
+        "subject": "",
+        "body": "Please delete my profile and all my data."
+      },
+      "category": "account",
+      "summary": "Please delete my profile and all my data.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo023",
+      "email": {
+        "subject": "",
+        "body": "I am locked out after too many tries."
+      },
+      "category": "account",
+      "summary": "I am locked out after too many tries.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo024",
+      "email": {
+        "subject": "",
+        "body": "How do I change my username?"
+      },
+      "category": "account",
+      "summary": "How do I change my username?",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo025",
+      "email": {
+        "subject": "",
+        "body": "My login code goes to an old phone number."
+      },
+      "category": "account",
+      "summary": "My login code goes to an old phone number.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo026",
+      "email": {
+        "subject": "",
+        "body": "A colleague left, please remove their access."
+      },
+      "category": "account",
+      "summary": "A colleague left, please remove their access.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo027",
+      "email": {
+        "subject": "",
+        "body": "I want to change the email address on my profile."
+      },
+      "category": "account",
+      "summary": "I want to change the email address on my profile.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo028",
+      "email": {
+        "subject": "",
+        "body": "I cannot sign in with Google any more."
+      },
+      "category": "account",
+      "summary": "I cannot sign in with Google any more.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo029",
+      "email": {
+        "subject": "",
+        "body": "Someone else may be using my login, please help."
+      },
+      "category": "account",
+      "summary": "Someone else may be using my login, please help.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo030",
+      "email": {
+        "subject": "",
+        "body": "Can two people share one seat?"
+      },
+      "category": "account",
+      "summary": "Can two people share one seat?",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo031",
+      "email": {
+        "subject": "",
+        "body": "What are your support hours over the holidays?"
+      },
+      "category": "general",
+      "summary": "What are your support hours over the holidays?",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo032",
+      "email": {
+        "subject": "",
+        "body": "Thanks, the new design looks wonderful."
+      },
+      "category": "general",
+      "summary": "Thanks, the new design looks wonderful.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo033",
+      "email": {
+        "subject": "",
+        "body": "Do you have an office in Berlin?"
+      },
+      "category": "general",
+      "summary": "Do you have an office in Berlin?",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo034",
+      "email": {
+        "subject": "",
+        "body": "Some feedback: the tour video is too long."
+      },
+      "category": "general",
+      "summary": "Some feedback: the tour video is too long.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo035",
+      "email": {
+        "subject": "",
+        "body": "Is there a student version?"
+      },
+      "category": "general",
+      "summary": "Is there a student version?",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo036",
+      "email": {
+        "subject": "",
+        "body": "Which languages do you support?"
+      },
+      "category": "general",
+      "summary": "Which languages do you support?",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo037",
+      "email": {
+        "subject": "",
+        "body": "Hola, quiero saber si hay una demo in English."
+      },
+      "category": "general",
+      "summary": "Hola, quiero saber si hay una demo in English.",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo038",
+      "email": {
+        "subject": "",
+        "body": "Do you plan to add dark mode?"
+      },
+      "category": "general",
+      "summary": "Do you plan to add dark mode?",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo039",
+      "email": {
+        "subject": "",
+        "body": "Are you hiring?"
+      },
+      "category": "general",
+      "summary": "Are you hiring?",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    },
+    {
+      "id": "demo040",
+      "email": {
+        "subject": "",
+        "body": "Who should I talk to about a partnership?"
+      },
+      "category": "general",
+      "summary": "Who should I talk to about a partnership?",
+      "difficulty": "easy",
+      "traits": [],
+      "why": "Made up to show the system working.",
+      "checked_by_person": false
+    }
+  ]
+}

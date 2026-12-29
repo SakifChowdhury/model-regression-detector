@@ -29,6 +29,7 @@ class Run(RunInfo):
     id: int
     started_at: datetime
     finished_at: datetime | None
+    verdict: str | None  # from its latest comparison; empty if it was never compared
 
     def repeats(self, other: "Run") -> bool:
         """True when both runs tested exactly the same thing."""
@@ -47,6 +48,7 @@ CREATE TABLE IF NOT EXISTS runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     started_at TEXT NOT NULL,
     finished_at TEXT,
+    verdict TEXT,
     {", ".join(f"{c} NOT NULL" for c in _RUN_COLUMNS)}
 );
 CREATE TABLE IF NOT EXISTS results (
@@ -81,6 +83,10 @@ class Store:
         self._db.row_factory = sqlite3.Row
         try:
             self._db.execute("PRAGMA foreign_keys = ON")
+            # Don't wait for the disk after every answer. The file stays valid whatever happens;
+            # only a power cut could lose the last few answers.
+            self._db.execute("PRAGMA journal_mode = WAL")
+            self._db.execute("PRAGMA synchronous = NORMAL")
             self._db.executescript(_SCHEMA)
         except sqlite3.DatabaseError as exc:
             self._db.close()
@@ -111,6 +117,9 @@ class Store:
 
     def finish_run(self, run_id: int) -> None:
         self._db.execute("UPDATE runs SET finished_at = ? WHERE id = ?", (_now(), run_id))
+
+    def save_verdict(self, run_id: int, verdict: str) -> None:
+        self._db.execute("UPDATE runs SET verdict = ? WHERE id = ?", (verdict, run_id))
 
     def runs(self) -> list[Run]:
         """Every run, oldest first."""

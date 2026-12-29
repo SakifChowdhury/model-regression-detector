@@ -1,6 +1,7 @@
 """The one doorway to a language model, with a real version and a fake one."""
 
 import os
+import re
 from collections.abc import Callable
 from typing import Any, Literal, Protocol, TypedDict
 
@@ -121,4 +122,10 @@ def make_model(spec: str, timeout_s: float = DEFAULT_TIMEOUT_S) -> Model:
                 f"REGRESS_OLLAMA_URL must look like {DEFAULT_OLLAMA_URL}, got '{url}'"
             )
         return OllamaModel(name, base_url=url, timeout_s=timeout_s)
-    raise ModelSettingError(f"unknown model '{spec}': use 'fake' or 'ollama:<model name>'")
+    if kind == "wordmatch" and re.fullmatch(r"\d{0,2}", name):
+        from .wordmatch import WordMatch
+
+        return WordMatch(int(name or 0))
+    raise ModelSettingError(
+        f"unknown model '{spec}': use 'ollama:<model name>', 'wordmatch' or 'fake'"
+    )
