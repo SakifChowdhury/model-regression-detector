@@ -45,7 +45,7 @@ The first passes. The second is blocked, with exit code 1, and prints where its 
 flowchart LR
     P[Prompt version<br>YAML] --> R[Run every case]
     G[Golden cases<br>checked by a person] --> R
-    M[Model<br>Ollama] --> R
+    M[Model<br>free, through OpenRouter] --> R
     R --> D[(Every answer<br>SQLite)]
     D --> C{Compare with<br>the baseline}
     C --> H[HTML report<br>and alert]
@@ -65,23 +65,33 @@ flowchart LR
 
 ## Use it for real
 
-Needs [Ollama](https://ollama.com) with `llama3.2:3b`, and golden cases in `data/golden.json`.
+1. Write golden cases, at least 50. Emails are sent to an online service, so use made-up or
+   anonymous ones, never a real customer's.
+2. Make a free [OpenRouter](https://openrouter.ai) key. Copy `.env.example` to `.env` and put the
+   key there. Git ignores that file.
+3. In `regress.yaml`, set `model` and `baseline_model` to a free model, such as
+   `openrouter:<name>:free`. Names that don't end in `:free` are refused, because they can cost money.
 
 ```
 uv run regress golden add                       # write a test case and its right answer
 uv run regress golden status                    # see what is still missing
 uv run regress run --prompt v1 --repeat 5       # measure the baseline
-uv run regress check --against main --record    # test a prompt or model change and save the answers
+uv run regress check --against main --record    # test a prompt or model change, save the answers
 ```
 
-GitHub's machines have no model, so the last command saves the model's answers to
-`data/answers.json`. Commit that file, and the workflow replays it on the pull request. A prompt,
-email or model with no saved answer can't pass.
+Free models allow only so many requests a day (50 when this was written). At the limit, the command
+stops and says when to come back. Run the same command again and it continues, without asking
+anything twice. With 50 cases, one check needs 100 requests, or 200 with a judge.
+
+GitHub gets no key, so the last command saves the model's answers to `data/answers.json`. Commit
+that file, and the workflow replays it on the pull request. A prompt, email or model with no saved
+answer can't pass.
 
 ## Limits
 
 - The golden dataset is still empty. It has to be written or confirmed by a person.
-- The Ollama connection has been tested only against made-up replies.
+- The OpenRouter connection has been tested only against made-up replies, never the real service.
+- A free online model can be changed or withdrawn by its provider without notice.
 - The workflow trusts the committed answers. It can't tell if someone edited them by hand.
 - With around 50 cases, one email is 2 points, so small changes can't be told from luck.
 

@@ -17,11 +17,16 @@ class SavedAnswer(Strict):
     reply: Reply | None = None
     timeout: str | None = None
 
+    def give(self) -> Reply:
+        if self.reply is None:
+            raise ModelTimeout(self.timeout or "timeout")
+        return self.reply
+
 
 _FILE = TypeAdapter(dict[str, SavedAnswer])
 
 
-def _key(model_name: str, messages: list[Message], schema: dict[str, Any]) -> str:
+def question_key(model_name: str, messages: list[Message], schema: dict[str, Any]) -> str:
     """Any change to the model, prompt or email gives a new key, so old answers can't be reused."""
     question = json.dumps([model_name, messages, schema], sort_keys=True)
     return sha256(question.encode()).hexdigest()[:24]
@@ -36,7 +41,7 @@ class RecordingModel:
         self._saved = saved
 
     def complete(self, messages: list[Message], schema: dict[str, Any]) -> Reply:
-        key = _key(self.name, messages, schema)
+        key = question_key(self.name, messages, schema)
         try:
             reply = self._model.complete(messages, schema)
         except ModelTimeout as exc:
@@ -54,12 +59,10 @@ class ReplayModel:
         self._saved = saved
 
     def complete(self, messages: list[Message], schema: dict[str, Any]) -> Reply:
-        found = self._saved.get(_key(self.name, messages, schema))
+        found = self._saved.get(question_key(self.name, messages, schema))
         if found is None:
             raise ModelError("no saved answer; run the check with --record on a PC with the model")
-        if found.reply is None:
-            raise ModelTimeout(found.timeout or "timeout")
-        return found.reply
+        return found.give()
 
 
 def load_answers(path: Path) -> dict[str, SavedAnswer]:

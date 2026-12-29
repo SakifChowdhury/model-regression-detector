@@ -42,6 +42,11 @@ class Settings(Strict):
     def database(self) -> Path:
         return self.runs / "results.db"
 
+    @property
+    def unfinished(self) -> Path:
+        """Answers of commands that were stopped before the end."""
+        return self.runs / "unfinished"
+
 
 def load_settings(path: Path) -> Settings:
     try:

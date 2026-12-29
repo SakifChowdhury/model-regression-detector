@@ -8,7 +8,7 @@ from typing import Annotated
 from pydantic import Field, ValidationError
 
 from .golden import Case
-from .llm import Message, Model, ModelError
+from .llm import Message, Model, ModelError, ModelUnavailable
 from .models import Category, NonBlank, Result, Status, Strict, fingerprint
 
 Score = Annotated[int, Field(ge=1, le=5)]
@@ -98,6 +98,8 @@ def judge_summary(scored: ScoredCase, judge: Model) -> ScoredCase:
     try:
         reply = judge.complete(messages, Judgement.model_json_schema())
         verdict = Judgement.model_validate_json(reply.text.encode("utf-8", "backslashreplace"))
+    except ModelUnavailable:
+        raise
     except ModelError as exc:
         return scored.model_copy(update={"judge_error": str(exc)})
     except ValidationError:

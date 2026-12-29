@@ -4,8 +4,8 @@ from collections.abc import Callable
 from hashlib import sha256
 
 from .feature import classify
-from .golden import Dataset
-from .llm import Model
+from .golden import Case, Dataset
+from .llm import Model, ModelUnavailable
 from .models import Status
 from .prompts import Prompt
 from .scoring import judge_name, judge_summary, score
@@ -47,6 +47,26 @@ def run_all(
             checked_cases=sum(c.checked_by_person for c in cases),
         )
     )
+    try:
+        _answer_and_judge(run_id, prompt, cases, model, judge, store, progress)
+    except ModelUnavailable as exc:
+        raise RunError(
+            f"run {run_id} paused: {exc}. The answers so far are saved. "
+            "Run the same command again to continue"
+        ) from exc
+    store.finish_run(run_id)
+    return run_id
+
+
+def _answer_and_judge(
+    run_id: int,
+    prompt: Prompt,
+    cases: list[Case],
+    model: Model,
+    judge: Model | None,
+    store: Store,
+    progress: Callable[[str], None],
+) -> None:
     done = []
     for number, case in enumerate(cases, 1):
         scored = score(case, classify(case.email, prompt, model))
@@ -56,10 +76,8 @@ def run_all(
         if number == GIVE_UP_AFTER and all(c.status is Status.MODEL_ERROR for c in done):
             raise RunError(f"run {run_id} stopped, the model is not answering: {scored.error}")
 
-    # Judged afterwards, so this PC never has to swap between two models for every case.
+    # Judged afterwards, so a pause leaves whole answers rather than half-judged ones.
     if judge:
         for number, scored in enumerate(done, 1):
             store.save_judgement(run_id, judge_summary(scored, judge))
             progress(f"judging {number}/{len(done)}")
-    store.finish_run(run_id)
-    return run_id

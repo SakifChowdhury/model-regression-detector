@@ -3,3 +3,4 @@
 runs
 tests
 **/__pycache__
+.env

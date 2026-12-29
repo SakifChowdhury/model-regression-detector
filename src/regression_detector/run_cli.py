@@ -4,10 +4,11 @@ import argparse
 import sys
 
 from .golden import load_dataset
+from .journal import Journal
 from .llm import Model, make_model
 from .models import Status
 from .prompts import load_prompt
-from .runner import run_all
+from .runner import dataset_hash, run_all
 from .scoring import ScoredCase, agreement, by_category, total
 from .settings import Settings
 from .store import Run, Store
@@ -50,7 +51,13 @@ def _run(args: argparse.Namespace, settings: Settings) -> int:
     if skipped := len(dataset.cases) - len(dataset.usable):
         print(f"Skipping {skipped} cases that have no right answer yet.")
     failed = False
-    with Store(settings.database) as store:
+    names = (model.name, judge.name if judge else None)
+    work = ("run", prompt.content_hash, dataset_hash(dataset), *names, args.repeat)
+    with Journal(settings.unfinished, *work) as journal, Store(settings.database) as store:
+        if journal.found:
+            print(f"Continuing: {journal.found} answers are already saved.")
+        model = journal.wrap(model)
+        judge = journal.wrap(judge) if judge else None
         for _ in range(args.repeat):
             run_id = run_all(
                 prompt, dataset, settings.dataset.name, model, judge, store, show_progress

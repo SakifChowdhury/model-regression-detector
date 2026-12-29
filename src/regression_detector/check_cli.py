@@ -9,10 +9,11 @@ from .answers import RecordingModel, ReplayModel, SavedAnswer, load_answers, sav
 from .compare import Level
 from .compare_cli import judge_change
 from .golden import load_dataset
+from .journal import Journal
 from .llm import Model, make_model
 from .prompts import Prompt, PromptError, list_prompt_ids, load_prompt
 from .run_cli import make_judge, show_progress
-from .runner import run_all
+from .runner import dataset_hash, run_all
 from .settings import Settings, load_settings
 from .store import Store
 
@@ -85,23 +86,31 @@ def _check(args: argparse.Namespace, settings: Settings) -> int:
         return 0
 
     saved: dict[str, SavedAnswer] = load_answers(settings.answers) if args.replay else {}
-
-    def prepare(model: Model | None) -> Model | None:
-        if model is None:
-            return None
-        if args.replay:
-            return ReplayModel(model.name, saved)
-        return RecordingModel(model, saved) if args.record else model
-
-    old_model = prepare(make_model(old.baseline_model, settings.timeout_s))
-    new_model = prepare(make_model(settings.model, settings.timeout_s))
-    judge = prepare(make_judge(settings.judge, settings.timeout_s))
-    assert old_model and new_model
     dataset = load_dataset(settings.dataset)
-    name = settings.dataset.name
+    models = (
+        make_model(old.baseline_model, settings.timeout_s),
+        make_model(settings.model, settings.timeout_s),
+        make_judge(settings.judge, settings.timeout_s),
+    )
+    names = [model.name if model else None for model in models]
+    prompts = [prompt.content_hash for prompt in (baseline_prompt, *to_check)]
+    work = ("check", *prompts, dataset_hash(dataset), *names, args.repeat, args.replay)
 
     levels = []
-    with Store(settings.database) as store:
+    with Journal(settings.unfinished, *work) as journal, Store(settings.database) as store:
+        if journal.found:
+            print(f"Continuing: {journal.found} answers are already saved.")
+
+        def prepare(model: Model | None) -> Model | None:
+            if model is None:
+                return None
+            if args.replay:
+                return ReplayModel(model.name, saved)
+            return RecordingModel(journal.wrap(model), saved)
+
+        old_model, new_model, judge = map(prepare, models)
+        assert old_model and new_model
+        name = settings.dataset.name
         for _ in range(args.repeat):
             baseline_id = run_all(
                 baseline_prompt, dataset, name, old_model, judge, store, show_progress

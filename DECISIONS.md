@@ -10,12 +10,10 @@ Choices made and why, newest milestone last.
 - **Strict about the shape of answers.** `Billing` instead of `billing`, an extra field, or JSON
   wrapped in a code block all count as `bad_output`. Quietly repairing answers would hide a prompt
   getting worse.
-- **Ollama is told the exact JSON shape to use.** This makes badly formed answers rarer, so
+- **The model is told the exact JSON shape to use.** This makes badly formed answers rarer, so
   a damaged prompt will mostly show up as wrong categories rather than broken JSON.
-- **Fixed model settings** (temperature 0, fixed seed), so a changed answer most likely comes from
-  the changed prompt or model. Some random variation may remain; milestone 4 measures it.
-- **The first model is `llama3.2:3b`,** about 2 GB, as PLAN.md suggests a size of about 3B. It is a
-  setting (`--model` or `REGRESS_MODEL`). It has not been tried yet because Ollama is not installed.
+- **Temperature 0,** so a changed answer most likely comes from the changed prompt or model. Some
+  random variation may remain; milestone 4 measures it.
 - **The fake model gives one fixed answer** and the command says so on screen, so nobody mistakes
   it for a real result.
 - **Examples inside prompts must never be in the golden dataset.** The model would be tested on
@@ -58,9 +56,24 @@ Choices made and why, newest milestone last.
 
 ## Milestone 6
 
-- **GitHub replays answers saved on the owner's PC.** Running the model on GitHub's machines would
-  be slow, and a different machine could give different answers. The cost: the workflow trusts the
+- **GitHub replays answers saved on the owner's PC.** It then needs no key, and the daily limit
+  can't break the workflow. The cost: the workflow trusts the
   saved file. A new prompt without saved answers can't pass, so forgetting is safe.
 - **Changed prompts are compared with the old version from git,** so editing the baseline prompt
   itself is caught too. The old settings are read as well, so a change of model is checked, and
   moving the baseline in the same change does not hide it.
+
+## After milestone 6: OpenRouter instead of Ollama
+
+- **The owner chose a free online model** over installing Ollama. Until there is a key, both settings
+  say `fake`.
+- **Only names ending in `:free` are accepted,** so a typing mistake can't cost money.
+- **Rerunning a stopped command continues it.** Each answer is saved the moment it arrives, in
+  `runs/unfinished`, and the file is removed when the command succeeds. Repeated runs still get
+  separate answers, because otherwise the measured variation would always be zero.
+- **A daily limit, a missing key or no internet pauses the run.** None of them says anything about
+  the prompt, so they are never counted as wrong answers.
+- **Short waits are waited out, long ones stop the run.** OpenRouter's documentation gives no field
+  that separates the per-minute limit from the daily one, so the reset time decides: over 90
+  seconds means stop.
+- **Time per email is the time of the successful request only,** without waiting for limits.

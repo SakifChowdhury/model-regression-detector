@@ -86,7 +86,7 @@ def test_no_change_and_different_scores(tmp_path):
 def test_a_stand_in_is_never_shown_as_a_real_model(tmp_path):
     result, trend = make(tmp_path, cases(), cases(), model="wordmatch")
     assert "not an AI model" in render(result, trend)
-    result, trend = make(tmp_path, cases(), cases(), model="ollama:x")
+    result, trend = make(tmp_path, cases(), cases(), model="openrouter:x:free")
     assert "not an AI model" not in render(result, trend)
 
 

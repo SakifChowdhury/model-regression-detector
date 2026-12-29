@@ -2,18 +2,19 @@
 
 **Status:** everything that can be built without the owner is built. No real model has been run.
 
-**Next step:** the owner's two jobs below, then milestone 2's check and the first real run.
+**Next step:** the owner's golden cases and OpenRouter key, then the real model check.
 
 ## Milestones
 
-- [x] 1. The feature being tested (with the fake model)
+- [ ] 1. The feature being tested: built and tested with `fake`. **Real model check still to do**
 - [ ] 2. The golden dataset: the tool is done, the cases are not
-- [x] 3. Run and score (with the fake model)
-- [x] 4. Compare runs (with the demo data)
-- [x] 5. Report and alerts (with the demo data)
-- [x] 6. Automatic checks and polish (with the demo data)
+- [x] 3. Run and score
+- [x] 4. Compare runs
+- [x] 5. Report and alerts
+- [x] 6. Automatic checks and polish
 
-Tick one only after its check in PLAN.md has passed.
+Tick one only after its check in PLAN.md has passed. 3 to 6 passed with the fake model or the
+made-up demo, which proves that the code works and says nothing about a real model.
 
 ## How to run it
 
@@ -27,7 +28,8 @@ uv run pytest
 
 - **Golden cases:** `uv run regress golden add` asks for them one at a time.
   `uv run regress golden status` shows what is missing.
-- **OK to install Ollama** and download `llama3.2:3b` (about 2 GB). Neither is on this PC.
+- **OpenRouter key:** make a free one at https://openrouter.ai/keys, copy `.env.example` to `.env`
+  and put it there. Don't paste it into the chat.
 - **OK to push to GitHub.** The workflow has never run there. To make it block a merge, also mark
   both of its jobs as required in the repository's branch settings.
 - **Docker Desktop is not running,** so the Dockerfile has not been built or tried.
@@ -35,9 +37,11 @@ uv run pytest
 
 ## Notes for the next session
 
-- When Ollama is installed, run the sample email with `v1` and `v2` first and check the answers and
-  token counts. The Ollama code is tested only against made-up replies.
-- Then `regress run --prompt v1 --repeat 5`, and put the real numbers in the README.
-- The model sees at most 4096 tokens. A very long email could be cut without warning.
+- **OpenRouter has never been called.** The code follows its documentation from December 2026.
+- When there is a key: pick a free model that supports structured outputs and set it in
+  `regress.yaml`. Run the sample email with `v1` and `v2` first, and check the answers and token
+  counts. If OpenRouter finds no provider, look at `require_parameters` in `openrouter.py`.
+- Then `regress run --prompt v1 --repeat 5`, and put the real numbers in the README. With 50 cases
+  that is 250 requests, about 5 days at 50 a day. Rerun the same command each day.
 - `scripts/measure.py` takes about a minute. Rerun it if the comparison rules change, and update
   the README's table.

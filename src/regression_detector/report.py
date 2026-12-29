@@ -226,7 +226,7 @@ def render(result: Comparison, trend: list[tuple[Run, float]]) -> str:
     reasons = "".join(f"<li>{_safe(reason)}</li>" for reason in result.reasons)
     made = result.candidate.started_at
     standin = ""
-    if not result.candidate.model.startswith("ollama:"):
+    if not result.candidate.model.startswith("openrouter:"):
         standin = "<p><strong>This run used a stand-in, not an AI model.</strong></p>"
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">

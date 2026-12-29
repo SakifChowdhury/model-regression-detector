@@ -33,5 +33,5 @@ its old, new and right answer, then the chart.
 planted regressions on purpose and counted how many it caught." Show the results in the README.
 
 **2:45 Be honest.** "This demo uses made-up emails and a word-matching stand-in, so it runs
-anywhere. The same tool runs a real local model with test cases checked by a person."
+anywhere. The same tool runs a real model with test cases checked by a person."
 Say that last sentence only once it is true.
