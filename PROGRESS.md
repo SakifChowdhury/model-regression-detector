@@ -34,14 +34,14 @@ The build itself is finished. Nothing below blocks trying the demo.
   and put it there. Don't paste it into the chat.
 - **OK to push to GitHub.** The workflow has never run there. To make it block a merge, also mark
   both of its jobs as required in the repository's branch settings.
-- **Free memory for the Docker check.** The Dockerfile has not been built or tried. On 2026-12-29
-  Docker was running but only about 0.3 GB of memory was free, and the build should wait for 3 GB.
-  Then run `docker build -t regress .` and `docker run --rm regress`, which should end with
-  "PASSED". The `supabase_*` containers belong to other apps: leave them alone, and never run
-  `docker system prune`.
 - **Demo video:** the script is in [DEMO.md](DEMO.md).
 
 ## Notes for the next session
+
+- **The Docker check passed on 2026-12-29:** the image builds (218 MB), the good demo prompt passes
+  and the damaged one is blocked with exit code 1. To repeat it: `docker build -t regress .`, then
+  `docker run --rm regress`. Have 3 GB of memory free first. The `supabase_*` containers belong to
+  other apps: leave them alone, and never run `docker system prune`.
 
 - **OpenRouter has never been called.** The code follows its documentation from December 2026.
 - When there is a key: pick a free model that supports structured outputs and set it in
