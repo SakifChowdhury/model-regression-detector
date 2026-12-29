@@ -78,15 +78,15 @@ the emails, to imitate a model that varies by chance.
 
 ## Use it for real
 
-1. Review the golden cases in `data/golden.json`. Emails are sent to an online service, so when you
-   add your own, use made-up or anonymous ones, never a real customer's.
+1. Write golden cases, at least 50. Emails are sent to an online service, so use made-up or
+   anonymous ones, never a real customer's.
 2. Make a free [OpenRouter](https://openrouter.ai) key. Copy `.env.example` to `.env` and put the
    key there. Git ignores that file.
 3. In `regress.yaml`, set `model` and `baseline_model` to a free model, such as
    `openrouter:<name>:free`. Names that don't end in `:free` are refused, because they can cost money.
 
 ```
-uv run regress golden review                    # confirm, change or remove each drafted case
+uv run regress golden add                       # write a test case and its right answer
 uv run regress golden status                    # see what is still missing
 uv run regress run --prompt v1 --repeat 5       # measure the baseline
 uv run regress check --against main --record    # test a prompt or model change, save the answers
@@ -94,8 +94,7 @@ uv run regress check --against main --record    # test a prompt or model change,
 
 Free models allow only so many requests a day (50 when this was written). At the limit, the command
 stops and says when to come back. Run the same command again and it continues, without asking
-anything twice. With 60 cases, one check needs 120
-requests, or 240 with a judge.
+anything twice. With 50 cases, one check needs 100 requests, or 200 with a judge.
 
 GitHub gets no key, so the last command saves the model's answers to `data/answers.json`. Commit
 that file, and the workflow replays it on the pull request. A prompt, email or model with no saved
@@ -103,11 +102,10 @@ answer can't pass.
 
 ## Limits
 
-- The 60 golden cases were drafted by an AI (Claude) and **no person has reviewed them yet**. An AI's
-  test emails may be easier for another AI than real ones.
+- The golden dataset is still empty. It has to be written or confirmed by a person.
 - The OpenRouter connection has been tested only against made-up replies, never the real service.
 - A free online model can be changed or withdrawn by its provider without notice.
 - The workflow trusts the committed answers. It can't tell if someone edited them by hand.
-- With 60 cases, one email is almost 2 points, so small changes can't be told from luck.
+- With around 50 cases, one email is 2 points, so small changes can't be told from luck.
 
 The reasons behind these choices are in [DECISIONS.md](DECISIONS.md).

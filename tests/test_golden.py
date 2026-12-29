@@ -119,7 +119,7 @@ def test_import_then_review(file, tmp_path, answer):
     assert [c.email.body for c in cases] == ["first", "second"]
     assert not any(c.checked_by_person or c.has_answer for c in cases)
 
-    answer("s", "c", "tech", "Broken.", "2", "", "Common.")
+    answer("s", "", "tech", "Broken.", "2", "", "Common.")
     assert golden("review", file) == 0
     first, second = load_dataset(file).cases
     assert not first.checked_by_person
@@ -129,7 +129,7 @@ def test_import_then_review(file, tmp_path, answer):
 def test_review_keeps_a_current_answer_on_enter(file, answer):
     before = case(**ANSWER, traits=["typos"])
     save_dataset(Dataset(cases=[before]), file)
-    answer("c", "", "", "", "", "")
+    answer("", "", "", "", "", "")
     golden("review", file)
     after = load_dataset(file).cases[0]
     assert after == before.model_copy(update={"checked_by_person": True})
@@ -169,28 +169,3 @@ def test_saved_file_is_readable_text(file):
     assert "Grüße 🙂" in file.read_text(encoding="utf-8")
     assert json.loads(file.read_text(encoding="utf-8"))["cases"][0]["id"] == "case001"
     assert list(file.parent.iterdir()) == [file]
-
-
-def test_a_draft_is_accepted_only_by_typing_yes(file, answer, capsys):
-    drafts = [case(i, **ANSWER, drafted_by="claude") for i in range(1, 5)]
-    save_dataset(Dataset(cases=drafts), file)
-    answer("", "yes", "y", "s", "r", "q")  # Enter and "yes" are not answers, so case 1 asks again
-    golden("review", file)
-    kept = load_dataset(file).cases
-    assert [(c.id, c.checked_by_person) for c in kept] == [
-        ("case001", True),
-        ("case002", False),
-        ("case004", False),
-    ]
-    assert kept[0] == drafts[0].model_copy(update={"checked_by_person": True})
-    out = capsys.readouterr().out
-    assert "drafted by claude" in out
-    assert "3 of them were drafted by Claude, an AI" in out
-    assert "2 still need a person" in out
-
-
-def test_an_unfinished_case_cannot_be_accepted(file, answer):
-    save_dataset(Dataset(cases=[case()]), file)
-    answer("y", "q")
-    golden("review", file)
-    assert not load_dataset(file).cases[0].checked_by_person

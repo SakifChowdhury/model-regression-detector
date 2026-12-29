@@ -21,13 +21,8 @@ Choices made and why, newest milestone last.
 
 ## Milestone 2
 
-- **Claude drafted the 60 golden cases, at the owner's request.** The guide advises against this, and
-  the risk is real: an AI may write emails that another AI finds easy, and its answers may be wrong
-  in ways that look right. To limit it, each case records `drafted_by`, none counts as checked until
-  a person confirms it, and they were written from the category definitions, without looking at what
-  any model gets right. All customers in them are invented.
-- **Accepting a draft takes a typed `y`.** Just pressing Enter does nothing, so a case can't be
-  confirmed by accident.
+- **The golden file starts empty.** PLAN.md says an AI should not make up the data everything is
+  measured against, so the tool only collects and checks what a person writes.
 - **"Ready" counts only cases a person checked:** at least 50 in all, 8 per category and 3 of each
   tricky kind. The 8 and the 3 are our own choice.
 

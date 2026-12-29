@@ -98,22 +98,6 @@ def _show_case(case: Case, position: str) -> None:
     print(f"Subject: {case.email.subject}\n\n{case.email.body}\n{'-' * 70}")
 
 
-def _ask_action(case: Case) -> str:
-    """A complete draft can be accepted as it is, but only by typing y, never by just Enter."""
-    options = {"c": "change", "s": "skip", "r": "remove"}
-    question = "c = write the answer, s = skip, r = remove this email: "
-    if case.has_answer and case.difficulty and case.why:
-        print(f"Category:   {case.category}\nSummary:    {case.summary}")
-        print(f"Difficulty: {case.difficulty}")
-        print(f"Tricky:     {', '.join(case.traits).replace('_', ' ') or 'no'}")
-        print(f"Why:        {case.why}\n(drafted by {case.drafted_by})\n")
-        options["y"] = "accept"
-        question = "y = all of this is right, c = change it, s = skip, r = remove: "
-    while True:
-        if action := options.get(_ask(question).lower()):
-            return action
-
-
 def review(args: argparse.Namespace, settings: Settings) -> int:
     dataset = load_dataset(settings.dataset)
     todo = [c for c in dataset.cases if not c.checked_by_person or args.all]
@@ -129,18 +113,11 @@ def review(args: argparse.Namespace, settings: Settings) -> int:
     try:
         for number, case in enumerate(todo, 1):
             _show_case(case, f"{number} of {len(todo)}")
-            action = _ask_action(case)
-            if action == "skip":
+            if _ask("Enter to answer, s to skip: ") == "s":
                 continue
-            if action == "remove":
-                dataset = dataset.without(case.id)
-            elif action == "accept":
-                accepted = case.model_dump() | {"checked_by_person": True}
-                dataset = dataset.with_case(Case.model_validate(accepted))
-            else:
-                dataset = dataset.with_case(_ask_answer(case))
+            dataset = dataset.with_case(_ask_answer(case))
             save_dataset(dataset, settings.dataset)
-            print(f"{'Removed' if action == 'remove' else 'Saved'} {case.id}.")
+            print(f"Saved {case.id}.")
     except Stop:
         print("\nStopped.")
     return status(args, settings)
@@ -204,10 +181,6 @@ def status(args: argparse.Namespace, settings: Settings) -> int:
     dataset = load_dataset(settings.dataset)
     checked = sum(c.checked_by_person for c in dataset.cases)
     print(f"\n{settings.dataset}: {len(dataset.cases)} cases, {checked} checked by a person")
-    if drafts := sum(c.drafted_by == "claude" for c in dataset.cases):
-        print(f"  {drafts} of them were drafted by Claude, an AI")
-    if waiting := len(dataset.cases) - checked:
-        print(f"  {waiting} still need a person: regress golden review")
     for label, values in (
         ("category", [c.category for c in dataset.cases]),
         ("difficulty", [c.difficulty for c in dataset.cases]),
