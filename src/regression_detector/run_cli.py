@@ -122,7 +122,7 @@ def _rate(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
-def _count(text: str) -> int:
+def count(text: str) -> int:
     if not 1 <= int(text) <= 50:
         raise argparse.ArgumentTypeError("must be from 1 to 50")
     return int(text)
@@ -137,7 +137,7 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     cmd.add_argument("--prompt", required=True, help="prompt version, such as v1")
     cmd.add_argument("--model", help="use this model instead of the one in the settings")
     cmd.add_argument("--judge", help="use this judge instead of the one in the settings, or none")
-    cmd.add_argument("--repeat", type=_count, default=1, help="run it this many times")
+    cmd.add_argument("--repeat", type=count, default=1, help="run it this many times")
     cmd.set_defaults(run=_run)
 
     cmd = commands.add_parser("runs", help="list the saved runs")

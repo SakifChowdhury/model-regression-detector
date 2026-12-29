@@ -6,11 +6,12 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from . import compare_cli, golden_cli, run_cli
+from . import check_cli, compare_cli, golden_cli, run_cli
+from .check_cli import GitError
 from .compare import CompareError
 from .feature import classify
 from .golden import GoldenError, parse_email
-from .llm import ModelSettingError, make_model
+from .llm import ModelError, ModelSettingError, make_model
 from .models import Result, Status
 from .prompts import PromptError, load_prompt
 from .runner import RunError
@@ -19,7 +20,9 @@ from .store import StoreError
 
 EXPECTED_ERRORS = (
     CompareError,
+    GitError,
     GoldenError,
+    ModelError,
     PromptError,
     RunError,
     SettingsError,
@@ -82,6 +85,7 @@ def build_parser() -> argparse.ArgumentParser:
     golden_cli.add_commands(commands)
     run_cli.add_commands(commands)
     compare_cli.add_commands(commands)
+    check_cli.add_commands(commands, run_cli.count)
     return parser
 
 

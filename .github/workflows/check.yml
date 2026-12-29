@@ -1,0 +1,55 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv && uv sync --locked
+      - run: uv run ruff check && uv run ruff format --check
+      - run: uv run pytest
+      - name: The gate passes a good prompt and blocks a damaged one
+        run: |
+          uv run regress --settings demo/regress.yaml check --prompt reworded
+          code=0
+          uv run regress --settings demo/regress.yaml check --prompt damaged || code=$?
+          test "$code" -eq 1
+
+  # Blocks a pull request whose prompts are clearly worse. GitHub has no model, so this replays
+  # the answers saved on the owner's PC. A prompt with no saved answers can't pass.
+  prompts:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv && uv sync --locked
+      - name: Check changed prompts
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: uv run regress check --against "$BASE" --replay
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report
+          path: |
+            runs/reports
+            runs/alerts.log
+          if-no-files-found: ignore

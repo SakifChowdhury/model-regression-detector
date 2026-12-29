@@ -9,6 +9,7 @@ from pydantic import Field, ValidationError, model_validator
 from .models import NonBlank, Strict
 
 DEFAULT_FILE = Path("regress.yaml")
+_PATHS = ("prompts", "dataset", "runs", "answers")
 
 
 class SettingsError(Exception):
@@ -19,6 +20,7 @@ class Settings(Strict):
     prompts: Path
     dataset: Path
     runs: Path
+    answers: Path
     model: NonBlank
     judge: NonBlank
     timeout_s: float = Field(gt=0, allow_inf_nan=False)
@@ -47,6 +49,4 @@ def load_settings(path: Path) -> Settings:
     except (OSError, UnicodeDecodeError, yaml.YAMLError, ValidationError) as exc:
         raise SettingsError(f"cannot use settings file {path}: {exc}") from exc
     folder = path.parent
-    return settings.model_copy(
-        update={name: folder / getattr(settings, name) for name in ("prompts", "dataset", "runs")}
-    )
+    return settings.model_copy(update={name: folder / getattr(settings, name) for name in _PATHS})

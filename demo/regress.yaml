@@ -3,6 +3,7 @@
 prompts: prompts
 dataset: cases.json
 runs: ../runs/demo
+answers: ../runs/demo/answers.json
 
 model: wordmatch
 judge: none

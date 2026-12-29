@@ -2,6 +2,7 @@
 prompts: prompts
 dataset: data/golden.json
 runs: runs                      # results database, reports and alerts; not in git
+answers: data/answers.json       # model answers saved for GitHub, which has no model
 
 model: ollama:llama3.2:3b       # the model being tested
 judge: ollama:llama3.2:3b       # the model that scores summaries, or none

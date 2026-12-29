@@ -10,6 +10,7 @@ def write_settings(folder: Path, **changes) -> Path:
         "prompts": str(ROOT / "prompts"),
         "dataset": "golden.json",
         "runs": "runs",
+        "answers": "answers.json",
         "model": "fake",
         "judge": "none",
         "timeout_s": 5,
