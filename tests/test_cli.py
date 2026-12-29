@@ -11,9 +11,9 @@ SAMPLE = str(ROOT / "samples" / "email.txt")
 
 
 def run(*args, prompt="v1"):
-    prompts = str(ROOT / "prompts")
-    extra = ["--prompt", prompt, "--model", "fake", "--prompts-dir", prompts]
-    return cli.main(["classify", *map(str, args), *extra])
+    extra = ["--prompt", prompt, "--model", "fake"]
+    settings = str(ROOT / "regress.yaml")
+    return cli.main(["--settings", settings, "classify", *map(str, args), *extra])
 
 
 @pytest.mark.parametrize("prompt", ["v1", "v2"])
@@ -60,3 +60,8 @@ def test_unknown_prompt_exits_2(capsys):
 def test_parse_email(text, subject, body):
     email = cli.parse_email(text)
     assert (email.subject, email.body) == (subject, body)
+
+
+def test_missing_settings_file_exits_2(capsys):
+    assert cli.main(["--settings", "nowhere.yaml", "runs"]) == 2
+    assert "nowhere.yaml" in capsys.readouterr().err

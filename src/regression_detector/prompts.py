@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-from .models import Answer, Email, NonBlank, Strict
+from .models import Answer, Email, NonBlank, Strict, fingerprint
 
 _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
@@ -27,6 +27,11 @@ class Prompt(Strict):
     description: str = ""
     system: NonBlank
     examples: list[Example]
+
+    @property
+    def content_hash(self) -> str:
+        """Changes when what the model sees changes, even if the ID stays the same."""
+        return fingerprint(self, include={"system", "examples"})
 
 
 def list_prompt_ids(folder: Path) -> list[str]:

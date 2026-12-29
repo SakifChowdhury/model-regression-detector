@@ -7,7 +7,6 @@ from typing import Any, Literal, Protocol, TypedDict
 import httpx
 from pydantic import BaseModel
 
-DEFAULT_MODEL = "ollama:llama3.2:3b"
 DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434"
 DEFAULT_TIMEOUT_S = 120.0
 
@@ -31,6 +30,10 @@ class ModelError(Exception):
 
 class ModelTimeout(ModelError):
     """The model took too long."""
+
+
+class ModelSettingError(ValueError):
+    """The model setting makes no sense."""
 
 
 class Model(Protocol):
@@ -114,6 +117,8 @@ def make_model(spec: str, timeout_s: float = DEFAULT_TIMEOUT_S) -> Model:
     if kind == "ollama" and name:
         url = os.environ.get("REGRESS_OLLAMA_URL", DEFAULT_OLLAMA_URL)
         if not _is_web_address(url):
-            raise ValueError(f"REGRESS_OLLAMA_URL must look like {DEFAULT_OLLAMA_URL}, got '{url}'")
+            raise ModelSettingError(
+                f"REGRESS_OLLAMA_URL must look like {DEFAULT_OLLAMA_URL}, got '{url}'"
+            )
         return OllamaModel(name, base_url=url, timeout_s=timeout_s)
-    raise ValueError(f"unknown model '{spec}': use 'fake' or 'ollama:<model name>'")
+    raise ModelSettingError(f"unknown model '{spec}': use 'fake' or 'ollama:<model name>'")

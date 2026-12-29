@@ -1,25 +1,31 @@
 """The `regress` command."""
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
 from pydantic import ValidationError
 
-from . import golden_cli
+from . import golden_cli, run_cli
 from .feature import classify
 from .golden import GoldenError, parse_email
-from .llm import DEFAULT_MODEL, DEFAULT_TIMEOUT_S, make_model
+from .llm import ModelSettingError, make_model
 from .models import Result, Status
 from .prompts import PromptError, load_prompt
+from .runner import RunError
+from .settings import DEFAULT_FILE, Settings, SettingsError, load_settings
+from .store import StoreError
 
-
-def _positive(text: str) -> float:
-    value = float(text)
-    if not 0 < value < float("inf"):
-        raise argparse.ArgumentTypeError("must be a number above 0")
-    return value
+EXPECTED_ERRORS = (
+    GoldenError,
+    PromptError,
+    RunError,
+    SettingsError,
+    StoreError,
+    OSError,
+    UnicodeDecodeError,
+    ModelSettingError,
+)
 
 
 def _show(result: Result) -> None:
@@ -40,16 +46,13 @@ def _show(result: Result) -> None:
         print(f"tokens:   {result.input_tokens} in, {result.output_tokens} out")
 
 
-def _classify(args: argparse.Namespace) -> int:
+def _classify(args: argparse.Namespace, settings: Settings) -> int:
+    prompt = load_prompt(args.prompt, settings.prompts)
+    model = make_model(args.model or settings.model, settings.timeout_s)
     try:
-        prompt = load_prompt(args.prompt, args.prompts_dir)
-        model = make_model(args.model, args.timeout)
         email = parse_email(args.email.read_text(encoding="utf-8-sig"))
     except ValidationError:
         print(f"error: {args.email} has no message body", file=sys.stderr)
-        return 2
-    except (PromptError, OSError, ValueError) as exc:
-        print(f"error: {exc}", file=sys.stderr)
         return 2
     result = classify(email, prompt, model)
     print(result.model_dump_json(indent=2)) if args.json else _show(result)
@@ -58,6 +61,9 @@ def _classify(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="regress", description=__doc__)
+    parser.add_argument(
+        "--settings", type=Path, default=DEFAULT_FILE, help="settings file (default: %(default)s)"
+    )
     commands = parser.add_subparsers(required=True, metavar="command")
 
     cmd = commands.add_parser(
@@ -67,16 +73,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     cmd.add_argument("email", type=Path, help="text file; first line may be 'Subject: ...'")
     cmd.add_argument("--prompt", required=True, help="prompt version, such as v1")
-    cmd.add_argument(
-        "--model",
-        default=os.environ.get("REGRESS_MODEL", DEFAULT_MODEL),
-        help="'fake' or 'ollama:<name>' (default: REGRESS_MODEL, else %(default)s)",
-    )
-    cmd.add_argument("--timeout", type=_positive, default=DEFAULT_TIMEOUT_S, help="seconds")
-    cmd.add_argument("--prompts-dir", type=Path, default=Path("prompts"))
+    cmd.add_argument("--model", help="use this model instead of the one in the settings")
     cmd.add_argument("--json", action="store_true", help="print the full result as JSON")
     cmd.set_defaults(run=_classify)
+
     golden_cli.add_commands(commands)
+    run_cli.add_commands(commands)
     return parser
 
 
@@ -87,8 +89,11 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8")
     args = build_parser().parse_args(argv)
     try:
-        return args.run(args)
-    except (GoldenError, PromptError, OSError, UnicodeDecodeError) as exc:
+        return args.run(args, load_settings(args.settings))
+    except KeyboardInterrupt:
+        print("\nStopped.", file=sys.stderr)
+        return 130
+    except EXPECTED_ERRORS as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 

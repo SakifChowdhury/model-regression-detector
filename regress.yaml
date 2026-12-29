@@ -1,0 +1,8 @@
+# Settings for the real system. Paths are relative to this file.
+prompts: prompts
+dataset: data/golden.json
+runs: runs                      # results database, reports and alerts; not in git
+
+model: ollama:llama3.2:3b       # the model being tested
+judge: ollama:llama3.2:3b       # the model that scores summaries, or none
+timeout_s: 120

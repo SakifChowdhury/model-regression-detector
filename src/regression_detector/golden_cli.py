@@ -19,8 +19,7 @@ from .golden import (
 )
 from .models import Category, Email
 from .prompts import list_prompt_ids, load_prompt
-
-DEFAULT_PATH = Path("data/golden.json")
+from .settings import Settings
 
 
 class Stop(Exception):
@@ -99,8 +98,8 @@ def _show_case(case: Case, position: str) -> None:
     print(f"Subject: {case.email.subject}\n\n{case.email.body}\n{'-' * 70}")
 
 
-def review(args: argparse.Namespace) -> int:
-    dataset = load_dataset(args.file)
+def review(args: argparse.Namespace, settings: Settings) -> int:
+    dataset = load_dataset(settings.dataset)
     todo = [c for c in dataset.cases if not c.checked_by_person or args.all]
     if args.id:
         todo = [c for c in dataset.cases if c.id == args.id]
@@ -117,11 +116,11 @@ def review(args: argparse.Namespace) -> int:
             if _ask("Enter to answer, s to skip: ") == "s":
                 continue
             dataset = dataset.with_case(_ask_answer(case))
-            save_dataset(dataset, args.file)
+            save_dataset(dataset, settings.dataset)
             print(f"Saved {case.id}.")
     except Stop:
         print("\nStopped.")
-    return status(args)
+    return status(args, settings)
 
 
 def _ask_email() -> Email:
@@ -143,8 +142,8 @@ def _ask_email() -> Email:
         lines.append(line)
 
 
-def add(args: argparse.Namespace) -> int:
-    dataset = load_dataset(args.file)
+def add(args: argparse.Namespace, settings: Settings) -> int:
+    dataset = load_dataset(settings.dataset)
     try:
         while True:
             email = _ask_email()
@@ -153,15 +152,15 @@ def add(args: argparse.Namespace) -> int:
                 continue
             case = _ask_answer(Case(id=dataset.next_id(), email=email))
             dataset = dataset.with_case(case)
-            save_dataset(dataset, args.file)
+            save_dataset(dataset, settings.dataset)
             print(f"Saved {case.id}. Now {len(dataset.cases)} cases.")
     except Stop:
         print("\nStopped.")
-    return status(args)
+    return status(args, settings)
 
 
-def import_emails(args: argparse.Namespace) -> int:
-    dataset = load_dataset(args.file)
+def import_emails(args: argparse.Namespace, settings: Settings) -> int:
+    dataset = load_dataset(settings.dataset)
     try:
         emails = split_emails(args.emails.read_text(encoding="utf-8-sig"))
     except ValidationError:
@@ -172,16 +171,16 @@ def import_emails(args: argparse.Namespace) -> int:
         if not dataset.contains(email):
             dataset = dataset.with_case(Case(id=dataset.next_id(), email=email))
             added += 1
-    save_dataset(dataset, args.file)
+    save_dataset(dataset, settings.dataset)
     print(f"Added {added} emails, skipped {len(emails) - added} already there.")
     print("They need answers from a person: regress golden review")
     return 0
 
 
-def status(args: argparse.Namespace) -> int:
-    dataset = load_dataset(args.file)
+def status(args: argparse.Namespace, settings: Settings) -> int:
+    dataset = load_dataset(settings.dataset)
     checked = sum(c.checked_by_person for c in dataset.cases)
-    print(f"\n{args.file}: {len(dataset.cases)} cases, {checked} checked by a person")
+    print(f"\n{settings.dataset}: {len(dataset.cases)} cases, {checked} checked by a person")
     for label, values in (
         ("category", [c.category for c in dataset.cases]),
         ("difficulty", [c.difficulty for c in dataset.cases]),
@@ -189,8 +188,8 @@ def status(args: argparse.Namespace) -> int:
     ):
         counts = Counter(value or "no answer yet" for value in values)
         print(f"  {label}: " + (", ".join(f"{k} {v}" for k, v in counts.items()) or "none"))
-    for prompt_id in list_prompt_ids(args.prompts_dir):
-        for example in load_prompt(prompt_id, args.prompts_dir).examples:
+    for prompt_id in list_prompt_ids(settings.prompts):
+        for example in load_prompt(prompt_id, settings.prompts).examples:
             if dataset.contains(example.email):
                 print(f"  WARNING: an example in prompt {prompt_id} is also a test case")
     if missing := gaps(dataset):
@@ -208,8 +207,6 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
 
     def action(name: str, run, text: str) -> argparse.ArgumentParser:
         sub = actions.add_parser(name, help=text, description=text)
-        sub.add_argument("--file", type=Path, default=DEFAULT_PATH)
-        sub.add_argument("--prompts-dir", type=Path, default=Path("prompts"))
         sub.set_defaults(run=run)
         return sub
 

@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+from conftest import write_settings
 
 from regression_detector import cli
 from regression_detector.golden import (
@@ -50,8 +51,8 @@ def answer(monkeypatch):
 
 
 def golden(action, file, *extra):
-    prompts = str(ROOT / "prompts")
-    return cli.main(["golden", action, "--file", str(file), "--prompts-dir", prompts, *extra])
+    settings = str(write_settings(file.parent))
+    return cli.main(["--settings", settings, "golden", action, *extra])
 
 
 def test_the_real_dataset_loads():
