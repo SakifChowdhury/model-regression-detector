@@ -1,3 +1,4 @@
+import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -17,7 +18,7 @@ from regression_detector.compare import (
 from regression_detector.llm import make_model
 from regression_detector.scoring import ScoredCase
 from regression_detector.settings import load_settings
-from regression_detector.store import Run
+from regression_detector.store import Run, Store
 
 NO_DRIFT = Drift(runs=1, needed=7, limit=80, average=None)
 CATEGORIES = ["billing", "technical", "account", "general"]
@@ -207,6 +208,35 @@ def test_compare_mistakes_are_explained(tmp_path, capsys):
     assert "run the baseline prompt first" in capsys.readouterr().err
     assert demo(tmp_path, "compare", "1", "--baseline", "1") == 2
     assert demo(tmp_path, "compare", "9", "--baseline", "1") == 2
+
+
+def test_old_repeats_stop_hiding_real_damage(tmp_path, capsys):
+    demo(tmp_path, "run", "--prompt", "good", "--repeat", "11")
+    with sqlite3.connect(tmp_path / "runs" / "results.db") as db:
+        db.execute("UPDATE results SET correct = 0 WHERE run_id = 1")  # one terrible old run
+    db.close()
+    demo(tmp_path, "run", "--prompt", "damaged")
+    assert demo(tmp_path, "compare", "12") == 1
+    assert "10 runs of the baseline differ by up to 0.0 points" in capsys.readouterr().out
+
+
+def test_a_baseline_run_without_replies_is_passed_over(tmp_path, capsys):
+    demo(tmp_path, "run", "--prompt", "good", "--repeat", "2")
+    with sqlite3.connect(tmp_path / "runs" / "results.db") as db:
+        db.execute("UPDATE results SET status = 'model_error' WHERE run_id = 2")
+    db.close()
+    demo(tmp_path, "run", "--prompt", "reworded")
+    assert demo(tmp_path, "compare", "3") == 0
+    assert "against good (run 1)" in capsys.readouterr().out
+
+
+def test_a_locked_database_is_explained(tmp_path, capsys, monkeypatch):
+    def locked(*args):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(Store, "runs", locked)
+    assert demo(tmp_path, "runs") == 2
+    assert "database is locked" in capsys.readouterr().err
 
 
 def test_blocked_runs_do_not_count_towards_drift(tmp_path, capsys):

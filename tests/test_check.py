@@ -88,6 +88,12 @@ def test_a_worse_model_is_blocked_even_if_the_baseline_is_moved_with_it(project,
     assert "CRITICAL: prompt good" in capsys.readouterr().out
 
 
+def test_limits_cannot_be_loosened_by_the_change_they_would_block(project):
+    add_demo_prompt(project, "damaged")
+    change_settings(project, critical_drop=100, warn_drop=100)
+    assert check(project, "--against", "main") == 1
+
+
 def test_a_new_prompt_made_the_baseline_at_once_is_compared_with_the_old_one(project, capsys):
     add_demo_prompt(project, "damaged")
     change_settings(project, baseline_prompt="damaged")

@@ -74,6 +74,9 @@ def _check(args: argparse.Namespace, settings: Settings) -> int:
         # baseline along with the model, and would only be compared with itself.
         before = prompts_at(args.against, settings.prompts)
         old = settings_at(args.against, args.settings)
+        # So do the limits: loosening them can't help the change that loosens them.
+        limits = ("warn_drop", "critical_drop", "drift_runs", "drift_limit")
+        settings = settings.model_copy(update={name: getattr(old, name) for name in limits})
         to_check = changed(now, before)
         current = load_prompt(settings.baseline_prompt, settings.prompts)
         if settings.model != old.baseline_model and current not in to_check:

@@ -1,6 +1,7 @@
 """The `regress` command."""
 
 import argparse
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -29,6 +30,7 @@ EXPECTED_ERRORS = (
     StoreError,
     OSError,
     UnicodeDecodeError,
+    sqlite3.Error,  # such as a full disk, or a file another program keeps locked
     ModelSettingError,
 )
 

@@ -144,6 +144,11 @@ def test_unreadable_replies_become_model_errors(ask, body):
     assert type(ask(ok(body))[0]) is ModelError
 
 
+def test_an_empty_reply_is_the_models_own_bad_answer(ask):
+    body = {"choices": [{"message": {"content": None}, "finish_reason": "length"}]}
+    assert ask(ok(body))[0].text == ""
+
+
 def test_not_json_becomes_a_model_error(ask):
     assert type(ask(httpx.Response(200, text="<html>"))[0]) is ModelError
 

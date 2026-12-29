@@ -10,6 +10,10 @@ from .scoring import ScoredCase, Totals, by_category, total
 from .settings import Settings
 from .store import Run, Store
 
+# Older repeats are ignored. An online model can change without notice, and one odd old run would
+# otherwise make every later drop look normal.
+LATEST_REPEATS = 10
+
 
 class CompareError(Exception):
     """These runs can't be compared fairly."""
@@ -56,7 +60,7 @@ class Comparison:
     got_better: list[Pair]
     worse_summaries: list[Pair]  # right category both times, but a much lower summary score
     not_compared: int  # cases that are in only one run, or whose right answer was edited
-    repeats: int  # finished runs of exactly the baseline, including the baseline itself
+    repeats: int  # how many of the latest runs of exactly the baseline were looked at
     spread: float | None  # how far those repeats differ, in points; None with fewer than two
     drift: Drift
 
@@ -108,7 +112,7 @@ def compare(
     drift: Drift,
     settings: Settings,
 ) -> Comparison:
-    """`repeats` holds the results of every run that is exactly the baseline, itself included."""
+    """`repeats` holds the results of the latest runs that are exactly the baseline."""
     for run, cases in ((baseline, old_cases), (candidate, new_cases)):
         if run.finished_at is None:
             raise CompareError(f"run {run.id} was not finished")
@@ -237,6 +241,7 @@ def compare_runs(
     # The candidate is what is being judged, so it can't also say what is normal.
     same = [r for r in store.runs() if r.finished_at and r.repeats(baseline) and r != candidate]
     repeats = [cases for run in same if _all_replied(cases := store.cases(run.id))]
+    repeats = repeats[-LATEST_REPEATS:]
     result = compare(
         baseline,
         store.cases(baseline.id),
@@ -258,8 +263,9 @@ def find_baseline(store: Store, candidate: Run, prompt_hash: str, model_name: st
             and run.finished_at
             and (run.prompt_hash, run.model) == (prompt_hash, model_name)
             and run.dataset_hash == candidate.dataset_hash
+            and _all_replied(store.cases(run.id))
         ):
             return run
     raise CompareError(
-        "there is no finished baseline run on the same test cases; run the baseline prompt first"
+        "there is no complete baseline run on the same test cases; run the baseline prompt first"
     )

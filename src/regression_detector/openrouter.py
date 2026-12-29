@@ -126,7 +126,9 @@ class OpenRouterModel:
         try:
             usage = data.get("usage") or {}
             return Reply(
-                text=data["choices"][0]["message"]["content"],
+                # Empty when the model used up its tokens. That is a bad answer, not a missing one:
+                # asking again would only give the same.
+                text=data["choices"][0]["message"]["content"] or "",
                 input_tokens=usage.get("prompt_tokens"),
                 output_tokens=usage.get("completion_tokens"),
                 latency_ms=latency_ms,
