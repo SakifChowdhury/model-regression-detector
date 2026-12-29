@@ -15,18 +15,23 @@ without noticing. This shows you think about what happens after an AI feature is
 | Part | Use |
 |---|---|
 | Language | Python 3.12, Pydantic |
-| Model | Ollama, or `fake` in tests |
+| Model | `fake` now, a free OpenRouter model at the end |
 | Storage | SQLite for runs, JSON for test cases, YAML for prompts |
 | Report | One HTML file |
 | Alerts | Printed and saved to a file. Slack is optional, only if the owner supplies a webhook |
 | Automation | GitHub Actions |
 | Packaging | Docker, last milestone only |
 
-All model calls go through one small interface with two versions: `ollama` (a free model on this
-PC) and `fake` (fixed answers, for tests). Changing the model must be a setting, not a rewrite.
-Start with a model of about 3B parameters, roughly a 2 GB download. Ollama is shared by all the
-projects and may not be installed yet: check first, and ask the owner before installing it.
-Until it is ready, build with `fake`.
+All model calls go through one small interface with two versions: `fake` (fixed answers) and
+`openrouter` (a free online model, added at the end). Changing the model must be a setting.
+
+- **Now:** build and finish everything with `fake`. Do not install or wait for Ollama.
+- **Later:** the owner makes a free OpenRouter key and puts it in `.env`, which git ignores. Use only
+  models marked free. Never print the key, save it in logs or commit it.
+- Free models limit requests per day. Save every answer, so a long run can stop and continue later.
+- If a check needs a real model, build and test everything else, write "real model check still to do"
+  beside it in `PROGRESS.md`, leave it unticked, and go on to the next milestone.
+- Numbers from `fake` only prove that the code runs. Never present them as real results.
 
 ## Folder layout
 

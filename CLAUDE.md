@@ -18,6 +18,12 @@ examples, shows exactly which answers got worse, and blocks the change if the da
 2. If there is no git repository here yet, run `git init` and add a `.gitignore`.
 3. Work on that one milestone until its check passes.
 4. Commit, update `PROGRESS.md`, then go on to the next milestone.
+5. **Keep going without being asked.** Don't stop after a milestone to report or to ask "continue?".
+   Stop only when every milestone is done, or nothing is left to do without the owner.
+6. If something needs the owner, write it under "Waiting for the owner" in `PROGRESS.md`, and carry
+   on with everything that doesn't depend on it.
+7. Commit small working steps and keep `PROGRESS.md` current, because the usage limit can end a
+   session at any moment.
 
 ## How to do each milestone
 
@@ -31,12 +37,13 @@ Do all the work yourself in this session. Take these steps in order:
 
 ## Rules
 
-- **Free only.** No paid services and no API keys. PLAN.md names the free tools.
+- **Free only.** No paid services. Build with the `fake` model now. A free OpenRouter model comes at the
+  end, as PLAN.md explains. Don't install Ollama.
 - **Stay in this folder.** Reading the guide in the parent folder is fine; change nothing outside.
 - **Ask the owner first** before installing anything system-wide, downloading over 1 GB, or pushing to GitHub.
 - **This PC is small:** 16 GB RAM, a 6-core CPU, no usable AI graphics card, about 25 GB free disk.
-  Other projects may be running too. Before a long model run, check `ollama ps` and wait if a model
-  is busy. Stop and tell the owner if free disk drops below 8 GB.
+  Other projects may be running too. Stop and tell the owner if free
+  disk drops below 8 GB.
 - **Ports for this project:** 8001 (report page). Do not use others.
 - **Honest results.** Only report numbers a script here really produced. Never invent, round up or
   hide a bad one. Say which test data a person checked and which they did not.
